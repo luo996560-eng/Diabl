@@ -612,10 +612,11 @@ var _saveTimer=null;
 function scheduleSave(){if(_saveTimer)return;if(!S||S.gameOver)return;_saveTimer=setTimeout(function(){_saveTimer=null;if(S&&!S.gameOver)saveGame();},600);}
 
 /* ========== 江湖謠言（更新公告） ========== */
-var CHANGELOG_VERSION='v27.7';
+var CHANGELOG_VERSION='v27.8';
 var CHANGELOG_PAGE=0;
 var CHANGELOG_PER_PAGE=3;
 var CHANGELOG_ITEMS=[
+{cls:'red',t:'🔧 v27.8 動態事件續玩・天賦去重・鈕釦面板不收起',d:'・修復：<b>動態事件</b>（每月即時生成的那種）看到一半重新整理，原本只記得事件 id、找不到就重抽，等於還是能刷事件。現在存檔會保留當前事件的文字與選項快照，讀檔後<b>同一則、同一組選項</b>，選下去的效果與獎勵照原本正／中／邪規則結算。<br>・讀檔若真的需要重抽，會暫停深度對話，避免把「還原失敗」變成一個新對話蓋掉進度。<br>・天賦三選一不再出現兩個同名天賦。<br>・鈕釦練習場的面板記住展開狀態：加入好奇清單、查詢、採用草稿後不會再整段收起來。<br>・新增回歸測試：動態事件續玩＋選項效果一致（共 37 項測試）。'},
 {cls:'red',t:'🔧 v27.7 斷線續玩與存檔救援',d:'・修復：事件看到一半重新整理，同一個月會換一則事件、原本的文字消失（等於可刷事件）。現在會還原你正在看的這一則，選項與文字都一樣。<br>・修復：<b>舊版存檔不再被直接刪除</b>。改版後會先備份、再以現行欄位預設值<b>軟升級</b>載入，這一生得以延續；只有來自更新版本的存檔會被擋下。<br>・成就列表不再出現兩項一模一樣的名稱（45 組重複已加序號，id 與解鎖條件不變）。<br>・移除手機的縮放限制，需要放大文字時可以雙指縮放。<br>・新增 6 項存檔完整性測試：事件還原、欄位齊備、舊檔軟升級、名稱唯一、可縮放。'},
 {cls:'purple',t:'🖌 v27.6 二百一十幅水墨：妻子、寵物、龍套',d:'・<b>妻子與紅顏 100 幅</b>：清冷俠女、溫婉閨秀、明豔歌姬、素雅醫女、江湖女盜、端莊夫人…各年齡、衣色與姿態，宣紙水墨寫意，右下角一枚朱紅小印。紅顏列表與詳情頁都會顯示。每一幅依名字固定綁定，換裝置或重開遊戲也不會換臉。<br>・<b>寵物 50 幅</b>：犬、貓、鷹、蛇、狼、蟲、鼠、蟻、猴、龜、鹿、狐各 4–5 張，同一物種在牠自己的圖裡輪替，進化換階也會換圖。<br>・<b>龍套 60 幅</b>：山賊 20、山賊首領 20、魔教爪牙 20，戰鬥畫面與事件都會顯示；依名稱自動分派派系。<br>・全部轉為 WebP（640px 長邊），總量 15MB，圖片延遲載入，不拖慢開場。<br>・材質、光線與筆觸統一為宣紙水墨，與原有場景、裝備、功法圖同一套語言。'},
 {cls:'gold',t:'✍ v27.5 鈕釦自由回應：自己說你要做什麼',d:'・事件畫面新增「鈕釦自由回應」。不必點選項，直接用一句話寫下你的行動，鈕釦判斷這句話偏<b>善／中立／為惡</b>，再對應到這個事件裡相符的抉擇。<br>・判定會顯示依據與信心百分比；信心不足、或那句話與眼前的事無關時，鈕釦<b>不會</b>替你決定，只會請你把話說清楚（不再已讀亂回、問A答B）。<br>・<b>獎勵與代價完全沿用原本選項</b>，數值平衡不變，也不是另一套規則；原本的五個選項全部保留，兩種玩法可隨時切換。<br>・否定語境會分辨：「不救他」判為冷淡，不會誤判成善行。<br>・目前為實驗階段：先驗證「用自由對答決定事件」的手感，下一階段才會把選項逐步交給鈕釦生成。'},
@@ -7228,9 +7229,9 @@ function buildFollowupEvent(fu){
   var t=wsFill(wsPick(pack.t),d);
   var tk=[],o=pack.o.map(function(pool){return wsFreshOpt(pool,d,tk);});
   return {id:id,r:'daily',scene:'followup',vis:fu.vis||'city',t:t,o:[
-    {t:'【正道】'+o[0].t,path:'good',f:function(s){recordPath('good');var g=2+rnd(3);s.righteous+=g;s.fame+=rnd(2);return '【正道】'+o[0].r;}},
-    {t:'【中立】'+o[1].t,path:'neutral',f:function(s){recordPath('neutral');s.wisdom+=1+rnd(2);s.calm+=1;return '【中立】'+o[1].r;}},
-    {t:'【邪道】'+o[2].t,path:'evil',f:function(s){recordPath('evil');var e=2+rnd(3);s.demonic+=e;s.stress+=1;return '【邪道】'+o[2].r;}}
+    {t:'【正道】'+o[0].t,path:'good',res:o[0].r,eff:'dynf',f:function(s){recordPath('good');var g=2+rnd(3);s.righteous+=g;s.fame+=rnd(2);return '【正道】'+o[0].r;}},
+    {t:'【中立】'+o[1].t,path:'neutral',res:o[1].r,eff:'dynf',f:function(s){recordPath('neutral');s.wisdom+=1+rnd(2);s.calm+=1;return '【中立】'+o[1].r;}},
+    {t:'【邪道】'+o[2].t,path:'evil',res:o[2].r,eff:'dynf',f:function(s){recordPath('evil');var e=2+rnd(3);s.demonic+=e;s.stress+=1;return '【邪道】'+o[2].r;}}
   ]};
 }
 function generateDynamicEvent(){
@@ -7274,9 +7275,9 @@ function generateDynamicEvent(){
   var fu={sit:sitKey,L:sit.label,S:d.S,G:d.G,P:place,vis:vis,choice:null};
   S._dynFollowup=fu;
   return {id:id,r:'daily',scene:place,vis:vis,t:text,o:[
-    {t:pGood+good.t,path:'good',hidePathTag:hiddenPath,f:function(s){recordPath('good');fu.choice='good';var g=3+rnd(3);s.righteous+=g;s.fame+=rnd(3);if(s.demonic>0)s.demonic=Math.max(0,s.demonic-1);return '【正道】'+good.r+grantAttr(1,0);}},
-    {t:pNeu+neu.t,path:'neutral',hidePathTag:hiddenPath,f:function(s){recordPath('neutral');fu.choice='neutral';s.wisdom+=1+rnd(2);s.fortune+=rnd(2);if(chance(0.5))s.calm+=1;return '【中立】'+neu.r;}},
-    {t:pEvil+evil.t,path:'evil',hidePathTag:hiddenPath,f:function(s){recordPath('evil');fu.choice='evil';var e=3+rnd(3);s.demonic+=e;s.money+=15+rnd(40);if(s.righteous>0)s.righteous=Math.max(0,s.righteous-1);s.stress+=1+rnd(2);return '【邪道】'+evil.r;}}
+    {t:pGood+good.t,path:'good',hidePathTag:hiddenPath,res:good.r,eff:'dyn',f:function(s){recordPath('good');fu.choice='good';var g=3+rnd(3);s.righteous+=g;s.fame+=rnd(3);if(s.demonic>0)s.demonic=Math.max(0,s.demonic-1);return '【正道】'+good.r+grantAttr(1,0);}},
+    {t:pNeu+neu.t,path:'neutral',hidePathTag:hiddenPath,res:neu.r,eff:'dyn',f:function(s){recordPath('neutral');fu.choice='neutral';s.wisdom+=1+rnd(2);s.fortune+=rnd(2);if(chance(0.5))s.calm+=1;return '【中立】'+neu.r;}},
+    {t:pEvil+evil.t,path:'evil',hidePathTag:hiddenPath,res:evil.r,eff:'dyn',f:function(s){recordPath('evil');fu.choice='evil';var e=3+rnd(3);s.demonic+=e;s.money+=15+rnd(40);if(s.righteous>0)s.righteous=Math.max(0,s.righteous-1);s.stress+=1+rnd(2);return '【邪道】'+evil.r;}}
   ]};
 }
 /* 會重複出現的特殊事件（有緣人、受傷生靈、幼獸、子女降生）：效果不變，文字輪替並避開已看過的句子 */
@@ -7345,7 +7346,7 @@ function _pickEventInner(){
     return convertEvent(ce);
   }
   // 1.2) v27.0 深度對話事件（薛定諤式自由回覆）：年齡≥8、約18%機率、自動模式略過
-  if(S.age>=8&&chance(0.40)&&!S.autoPlay){
+  if(S.age>=8&&chance(0.40)&&!S.autoPlay&&!S._suppressDeepDialogue){
     if(startDeepDialogue())return {id:'dd_marker',r:'daily',t:'',o:[]};
   }
   // 1.5) 動態長篇事件與人工編寫事件池混合調度：保留新鮮度，也讓舊事件內容重新可玩。
@@ -7390,6 +7391,39 @@ function findEventById(id){
   if(!id)return null;
   for(var i=0;i<GENERATED_EVENTS.length;i++){if(GENERATED_EVENTS[i]&&GENERATED_EVENTS[i].id===id)return convertEvent(GENERATED_EVENTS[i]);}
   return null;
+}
+/* v27.8：動態事件（dyn_ / dynf_）是每次即時生成的，沒有固定事件池，重新整理後原本找不到就只能重抽。
+   存檔時保留一份輕量快照（文字、選項、判定路徑與結果句），讀檔時用同一份資料重建；
+   選項效果仍走原本的正／中／邪規則，數值與獎勵不變，等於「續玩」而不是「換一則」。 */
+function serializeEventForSave(ev){
+  if(!ev)return null;
+  var src=ev.options||ev.opts||[];
+  var opts=src.map(function(o){
+    return {t:String((o&&(o.t||o.text))||''),path:(o&&o.path)||null,hidePathTag:!!(o&&o.hidePathTag),res:(o&&o.res)||null,eff:(o&&o.eff)||null};
+  });
+  return {id:ev.id||null,r:ev.r||null,scene:ev.scene||null,vis:ev.vis||null,t:String(ev.t||ev.text||''),name:ev.name||null,o:opts};
+}
+function rebuildEventFromSave(snap){
+  if(!snap||!snap.o||!snap.o.length)return null;
+  if(!snap.id||String(snap.id).indexOf('dyn')!==0)return null; // 固定事件由 findEventById 還原
+  var opts=snap.o.map(function(o){
+    var path=(o.path==='good'||o.path==='evil')?o.path:'neutral';
+    var res=o.res||'';
+    var eff=o.eff||'dyn';
+    return {t:o.t,path:path,hidePathTag:!!o.hidePathTag,res:res,eff:eff,f:function(s){
+      recordPath(path);
+      var fu=S._dynFollowup||null;if(fu)fu.choice=path;
+      if(eff==='dynf'){
+        if(path==='good'){var g2=2+rnd(3);s.righteous+=g2;s.fame+=rnd(2);return '【正道】'+res;}
+        if(path==='evil'){var e2=2+rnd(3);s.demonic+=e2;s.stress+=1;return '【邪道】'+res;}
+        s.wisdom+=1+rnd(2);s.calm+=1;return '【中立】'+res;
+      }
+      if(path==='good'){var g=3+rnd(3);s.righteous+=g;s.fame+=rnd(3);if(s.demonic>0)s.demonic=Math.max(0,s.demonic-1);return '【正道】'+res+grantAttr(1,0);}
+      if(path==='evil'){var e=3+rnd(3);s.demonic+=e;s.money+=15+rnd(40);if(s.righteous>0)s.righteous=Math.max(0,s.righteous-1);s.stress+=1+rnd(2);return '【邪道】'+res;}
+      s.wisdom+=1+rnd(2);s.fortune+=rnd(2);if(chance(0.5))s.calm+=1;return '【中立】'+res;
+    }};
+  });
+  return {id:snap.id,r:snap.r||'daily',scene:snap.scene||null,vis:snap.vis||null,t:snap.t||'',name:snap.name||null,options:opts,o:opts};
 }
 function pickEvent(){return _pickEventInner();}
 
@@ -7925,7 +7959,7 @@ function buildSaveObject(){
     partner:S.partner,partnerDead:S.partnerDead,pets:S.pets,children:S.children,
     childrenList:S.childrenList||[],confidantes:S.confidantes||[],
     inheritedFrom:S.inheritedFrom||null,inheritedDeeds:S.inheritedDeeds||[],
-    flags:S.flags,seen:S.seen,seenEventIds:S.seenEventIds||[],seenOptTexts:S.seenOptTexts||[],causal:S.causal||null,relations:S.relations||{},dynFollowup:S._dynFollowup||null,deepDialoguePending:!!S.deepDialoguePending,deepDialogue:S._dd||null,pendingResult:S.pendingResult||null,log:S.log.slice(-60),next:S.next,eventId:(S.currentEvent&&S.currentEvent.id)||null,eventAge:S.age,eventMonth:S.month,eventSpecial:!!S._isSpecialEvent,
+    flags:S.flags,seen:S.seen,seenEventIds:S.seenEventIds||[],seenOptTexts:S.seenOptTexts||[],causal:S.causal||null,relations:S.relations||{},dynFollowup:S._dynFollowup||null,deepDialoguePending:!!S.deepDialoguePending,deepDialogue:S._dd||null,pendingResult:S.pendingResult||null,log:S.log.slice(-60),next:S.next,eventId:(S.currentEvent&&S.currentEvent.id)||null,eventAge:S.age,eventMonth:S.month,eventSpecial:!!S._isSpecialEvent,eventSnap:serializeEventForSave(S.currentEvent),
     equip:S.equip,bagEquip:S.bagEquip,bagItem:S.bagItem,skills:S.skills,battleRecords:(S.battleRecords||[]).slice(-10),
     bountyActive:S.bountyActive,riddleHistory:S.riddleHistory,riddleCorrect:S.riddleCorrect||0,
     master:S.master,exiledFrom:S.exiledFrom,master0Name:S.master0Name,
@@ -8189,10 +8223,18 @@ function loadGame(){
   else if(S.pendingResult)S.currentEvent={id:'_resume',t:'你從上次停下的地方繼續江湖路。上一回的抉擇結果如下：',o:[]};
   else{
     // v27.7：還原重新整理前正在顯示的事件，不再重抽（原本可藉由重新整理刷事件）
+    // v27.8：動態事件不在固定事件池，改用存檔內的事件快照重建，否則會重抽（等於可刷事件）
     var restored=null;
-    if(d.eventId&&d.eventAge===S.age&&d.eventMonth===S.month)restored=findEventById(d.eventId);
+    if(d.eventId&&d.eventAge===S.age&&d.eventMonth===S.month){
+      restored=findEventById(d.eventId)||rebuildEventFromSave(d.eventSnap);
+    }
     if(restored){S.currentEvent=restored;S._isSpecialEvent=!!d.eventSpecial;}
-    else{S.currentEvent=pickEvent();S._isSpecialEvent=false;}
+    else{
+      // 重抽時暫停深度對話，避免把「還原失敗」變成一個新對話而蓋掉存檔進度
+      S._suppressDeepDialogue=true;
+      try{S.currentEvent=pickEvent();}finally{S._suppressDeepDialogue=false;}
+      S._isSpecialEvent=false;
+    }
   }
   sanitizeLoadedNames();
   render();renderEvent();
@@ -12722,9 +12764,15 @@ function applyPendingTowerTalent(){
   window._pendingTowerTalent=null;
 }
 function drawTalent(){
-  var picks=[];
-  if(IS_FIRST_LIFE){for(var i=0;i<3;i++)picks.push({tier:'神品',talent:pick(TALENTS['神品']),source:'normal'});}
-  else{for(var i=0;i<3;i++){var tier=rollTier();picks.push({tier:tier,talent:pick(TALENTS[tier]),source:'normal'});}}
+  // v27.8：三個候選天賦不再重複（原本可能出現兩個同名天賦，看起來像壞掉）
+  var picks=[],usedTalent={};
+  function drawOne(tier){
+    var pool=(TALENTS[tier]||[]).filter(function(t){return !usedTalent[t.name];});
+    if(!pool.length)return null;
+    var t=pick(pool);usedTalent[t.name]=1;return {tier:tier,talent:t,source:'normal'};
+  }
+  if(IS_FIRST_LIFE){for(var i=0;i<3;i++){var p0=drawOne('神品');if(p0)picks.push(p0);}}
+  else{for(var j=0;j<3;j++){var p1=drawOne(rollTier())||drawOne('凡品');if(p1)picks.push(p1);}}
   // 時空之塔天賦永不混入此列表
   var towerCount=0;
   try{if(!IS_FIRST_LIFE&&typeof getTowerUnlockedList==='function')towerCount=getTowerUnlockedList().length;}catch(e){}

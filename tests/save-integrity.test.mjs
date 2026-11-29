@@ -40,6 +40,32 @@ test('重新整理（重新讀檔）不會重抽事件', () => {
   assert.equal(after, ids, '選項文字應一致');
 });
 
+test('動態事件重新整理後可續玩，選項效果照原本規則', () => {
+  startLife();
+  let guard = 0;
+  const isDyn = () => sb.S && sb.S.currentEvent && String(sb.S.currentEvent.id || '').indexOf('dyn_') === 0
+    && (sb.S.currentEvent.options || []).length > 0;
+  while (guard++ < 300 && !isDyn()) {
+    if (!sb.S) break;
+    if (sb.S.pendingResult) { sb.afterChoice(); continue; }
+    if (sb.S.deepDialoguePending) { sb.endDeepDialogue(true); continue; }
+    sb.nextMonth();
+  }
+  assert.ok(isDyn(), '應取得動態事件');
+  const before = { id: sb.S.currentEvent.id, texts: sb.S.currentEvent.options.map((o) => String(o.t || '')) };
+  sb.saveGame();
+  assert.equal(sb.loadGame(), true, '讀檔應成功');
+  assert.equal(sb.S.currentEvent.id, before.id, '動態事件 id 應一致');
+  assert.equal(JSON.stringify(sb.S.currentEvent.options.map((o) => String(o.t || ''))), JSON.stringify(before.texts), '動態事件選項文字應一致');
+
+  const goodIdx = sb.S.currentEvent.options.findIndex((o) => o.path === 'good');
+  assert.ok(goodIdx >= 0, '應有正道選項');
+  const righteousBefore = sb.S.righteous;
+  sb.choose(goodIdx);
+  assert.ok(String(sb.S.pendingResult || '').indexOf('【正道】') === 0, '結果應判定為正道');
+  assert.ok(sb.S.righteous > righteousBefore, '俠氣應依原本規則增加');
+});
+
 test('存檔欄位有記錄事件與月份', () => {
   const raw = JSON.parse(store.get('wuxiaSave'));
   assert.equal(typeof raw.eventId, 'string');

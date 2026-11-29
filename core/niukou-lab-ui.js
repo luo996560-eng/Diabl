@@ -6,7 +6,7 @@
   function say(m) { if (typeof root.toast === 'function') root.toast(m); }
   function redraw() { if (typeof root.renderEvent === 'function') root.renderEvent(); }
   var BTN = 'class="ghost" style="width:auto;margin:3px;padding:4px 10px;font-size:12px;min-height:32px"';
-  var busy = false, notice = '';
+  var busy = false, notice = '', openState = {};
   function link(url, text) { return /^https:\/\//.test(url || '') ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + '</a>' : esc(text); }
 
   function versions() {
@@ -15,7 +15,12 @@
     return names.map(function (n) { var m = root['Niukou' + n]; return labels[n] + (m ? ' v' + esc(m.version) : '（未載入）'); }).join('・');
   }
 
-  function section(title, body, open) { return '<details class="info-card" style="margin:12px 0;line-height:1.7"' + (open ? ' open' : '') + '><summary style="cursor:pointer"><b>' + title + '</b></summary>' + body + '</details>'; }
+  // 面板每次重繪都會重建 DOM，若不多記展開狀態，玩家每按一個鈕（加入清單、查詢、採用）整段就會收起來。
+  function section(title, body, open) {
+    var key = String(title).replace(/<[^>]*>/g, '');
+    var isOpen = Object.prototype.hasOwnProperty.call(openState, key) ? openState[key] : !!open;
+    return '<details class="info-card" data-sec="' + esc(key) + '" style="margin:12px 0;line-height:1.7"' + (isOpen ? ' open' : '') + ' ontoggle="nkLabToggle(this)"><summary style="cursor:pointer"><b>' + title + '</b></summary>' + body + '</details>';
+  }
 
   function learningPanel() {
     var L = root.NiukouLearning, V = root.NiukouVocabIntegration; if (!L || !V) return '';
@@ -140,6 +145,9 @@
   }
 
   /* ---- handlers ---- */
+  root.nkLabToggle = function (el) {
+    try { var k = el && el.getAttribute && el.getAttribute('data-sec'); if (k) openState[k] = !!el.open; } catch (e) { /* ignore */ }
+  };
   function exclude() { var n = []; try { if (root.S && root.S.playerName) n.push(root.S.playerName); (root.DEEP_DIALOGUE_NPCS || []).forEach(function (x) { if (x && x.name) n.push(x.name); }); } catch (e) { /* ignore */ } return n; }
   root.nkLabAuto = function (on) { root.NiukouLearning.setSettings({ autoWeb: !!on }); notice = on ? '已開啟：只會查詢你對話中出現的陌生單一詞語，每天有上限。' : '已關閉：鈕釦不會自行連網。'; redraw(); };
   root.nkLabSource = function (k, on) { var s = {}; s[k] = !!on; root.NiukouLearning.setSettings({ sources: s }); redraw(); };
