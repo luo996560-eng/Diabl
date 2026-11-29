@@ -20,7 +20,9 @@ test('素材清單與模組宣告的數量一致', () => {
   assert.equal(manifest.counts.wife, 100);
   assert.equal(manifest.counts.foe, 60);
   assert.equal(Ink.counts.pet, 50);
-  assert.equal(Ink.counts.wife, 100);
+  assert.equal(Ink.counts.wifeTotal, 100);
+  assert.equal(Ink.counts.wife, 68);
+  assert.equal(Ink.counts.male, 32);
 });
 
 test('清單裡每一張圖都真的存在，且沒有重複', async () => {
@@ -50,11 +52,31 @@ test('寵物取圖只會落在該物種自己的圖裡', () => {
   assert.equal(Ink.petPath('不存在的物種', 0, 'x'), null);
 });
 
-test('一百張妻子圖都會被用到，且同一名字固定同一張', () => {
+test('六十八張女性妻子圖都會被用到，且同一名字固定同一張', () => {
   const used = new Set();
-  for (let i = 0; i < 2000; i++) used.add(Ink.wifePath('紅顏' + i));
-  assert.equal(used.size, 100);
+  for (let i = 0; i < 3000; i++) used.add(Ink.wifePath('紅顏' + i));
+  assert.equal(used.size, 68);
   assert.equal(Ink.wifePath('蘇小小'), Ink.wifePath('蘇小小'));
+});
+
+test('紅顏與妻子永遠不會拿到男性畫像', () => {
+  const manifestMales = manifest.images.filter((it) => it.kind === 'wife' && it.gender === 'male').map((it) => it.path);
+  assert.equal(manifestMales.length, 32);
+  for (let i = 0; i < 3000; i++) {
+    const p = Ink.wifePath('紅顏' + i);
+    assert.ok(!manifestMales.includes(p), '妻子圖不應為男性：' + p);
+    assert.equal(Ink.isFemaleWifeImage(p), true, p);
+  }
+  assert.equal(Ink.isFemaleWifeImage('assets/ink/wife/w006.webp'), false);
+});
+
+test('男性角色圖池與妻子圖池互斥', () => {
+  const male = new Set();
+  for (let i = 0; i < 800; i++) male.add(Ink.malePath('俠客' + i));
+  assert.equal(male.size, 32);
+  for (const p of male) assert.equal(Ink.isFemaleWifeImage(p), false, p);
+  assert.match(Ink.pick('male', '刀客'), /wife\/w\d{3}\.webp$/);
+  assert.match(Ink.html('hero', '刀客'), /^<img /);
 });
 
 test('敵人依名稱分派到正確的派系圖', () => {

@@ -194,8 +194,31 @@
     if ((res = tryCalc(q))) return done({ domain: 'utility', text: res.text, items: [], confident: true });
     if ((res = tryDate(q))) return done({ domain: 'utility', text: res.text, items: [], confident: true });
     if (/該注意|現在.*(怎麼辦|該怎麼)|給我.*建議|提醒我|有什麼建議/.test(q)) return done({ domain: 'game-state', text: advise(ctx.state).text, items: [], confident: true });
+    /* v28.0：「我武力還是內力高」這類比較題先交給推理引擎，免得被屬性問答吃掉、只回一串數值。 */
+    if (/還是|哪個|哪一項|哪一種|比較/.test(q) && root.NiukouReason) {
+      try {
+        var rc = root.NiukouReason.analyze(q, { state: ctx.state });
+        if (rc && rc.confident && (rc.kind === 'compare' || rc.kind === 'math')) return done({ domain: 'reason', text: rc.text, items: [], confident: true, steps: rc.steps || [], kind: rc.kind });
+      } catch (e) { /* optional */ }
+    }
     if ((res = tryState(q, ctx.state))) return done({ domain: 'game-state', text: res.text, items: [], confident: true });
     if ((res = tryChat(q))) return done({ domain: 'chat', text: res.text, items: [], confident: true });
+
+    /* v28.0：先走知識圖譜（師父、兵器、功法、套裝的結構化查詢），再走推理引擎
+       （比大小、算數字、套規則、排先後、講因果）。兩者都會把結論重組成自己的句子，
+       不會把資料表整段貼出來；推理還會附上步驟，玩家看得出鈕釦怎麼想的。 */
+    if (root.NiukouKnowledge) {
+      try {
+        var kn = root.NiukouKnowledge.query(q);
+        if (kn && kn.confident && kn.text) return done({ domain: 'knowledge', text: kn.text, items: [], confident: true, entity: kn.entity || null, hops: kn.hops || [] });
+      } catch (e) { /* optional */ }
+    }
+    if (root.NiukouReason) {
+      try {
+        var rr = root.NiukouReason.analyze(q, { state: ctx.state });
+        if (rr && rr.confident && rr.text) return done({ domain: 'reason', text: rr.text, items: [], confident: true, steps: rr.steps || [], kind: rr.kind || '' });
+      } catch (e) { /* optional */ }
+    }
 
     var term = extractTerm(q), def = term ? localDefine(term) : null;
     if (def) {

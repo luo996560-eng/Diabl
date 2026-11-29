@@ -11,6 +11,17 @@
   var FOE_COUNT = 20;
   var FOE_KEYS = ['shanzhai', 'shouling', 'mojiao'];
 
+  /* 妻子／紅顏圖庫原本 100 張裡混有 32 張男性人物（水墨寫意、性別容易看錯），
+   * v28.0 起男女分池：女方池只放確認女性的 68 張，男方池留給男性角色使用。
+   * 兩池互斥，任何紅顏／妻子都不可能再拿到男性畫像。 */
+  var WIFE_MALE_IDS = [6, 13, 14, 22, 24, 26, 28, 29, 34, 36, 38, 41, 46, 48, 49, 50,
+    53, 58, 60, 62, 65, 70, 72, 77, 78, 82, 84, 88, 89, 94, 96, 98];
+  var WIFE_FEMALE_IDS = (function () {
+    var out = [], i;
+    for (i = 1; i <= WIFE_COUNT; i++) if (WIFE_MALE_IDS.indexOf(i) < 0) out.push(i);
+    return out;
+  })();
+
   function hash(text) {
     var s = String(text == null ? '' : text), h = 2166136261 >>> 0, i;
     for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
@@ -36,7 +47,18 @@
     return BASE + 'pet/' + sp + idx + '.webp';
   }
   function wifePath(seed) {
-    return BASE + 'wife/w' + pad(hash(seed) % WIFE_COUNT + 1, 3) + '.webp';
+    var ids = WIFE_FEMALE_IDS;
+    return BASE + 'wife/w' + pad(ids[hash('wife|' + seed) % ids.length], 3) + '.webp';
+  }
+  /* 男性角色（俠客、掌門、對手、男性 NPC）用圖；與妻子池互斥，永不重疊。 */
+  function malePath(seed) {
+    var ids = WIFE_MALE_IDS;
+    return BASE + 'wife/w' + pad(ids[hash('male|' + seed) % ids.length], 3) + '.webp';
+  }
+  function isFemaleWifeImage(path) {
+    var m = /wife\/w(\d{3})\.webp$/.exec(String(path || ''));
+    if (!m) return false;
+    return WIFE_MALE_IDS.indexOf(Number(m[1])) < 0;
   }
   function foeFaction(name) {
     var n = String(name || '');
@@ -56,6 +78,7 @@
     if (kind === 'enemy') return foePath(c.enemy || name);
     if (kind === 'partner' || kind === 'confidante') return wifePath(name || '紅顏');
     if (kind === 'wife') return wifePath(name || '妻子');
+    if (kind === 'male' || kind === 'hero') return malePath(name || '俠客');
     return null;
   }
   function imgTag(src, alt, cls) {
@@ -68,13 +91,15 @@
   }
 
   root.InkArt = {
-    version: '1.0.0',
+    version: '1.1.0',
     base: BASE,
-    counts: { pet: 50, wife: WIFE_COUNT, foe: FOE_COUNT, foeKeys: FOE_KEYS.slice() },
+    counts: { pet: 50, wife: WIFE_FEMALE_IDS.length, wifeTotal: WIFE_COUNT, male: WIFE_MALE_IDS.length, foe: FOE_COUNT, foeKeys: FOE_KEYS.slice() },
     hash: hash,
     speciesOf: speciesOf,
     petPath: petPath,
     wifePath: wifePath,
+    malePath: malePath,
+    isFemaleWifeImage: isFemaleWifeImage,
     foePath: foePath,
     foeFaction: foeFaction,
     pick: pick,

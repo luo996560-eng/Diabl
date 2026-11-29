@@ -71,7 +71,7 @@ export async function makeGame(){
   };
   sb.window=sb; sb.self=sb; sb.globalThis=sb;
   vm.createContext(sb);
-  const core=['niukou-text','niukou-vocabulary','niukou-emotion','niukou-empathy','niukou-dialogue','niukou-vocab-integration','niukou-vocab-usage','niukou-cognition','niukou-neural','niukou-imitation','niukou-learning','niukou-guide','niukou-wordbank','niukou-websearch','niukou-choice'];
+  const core=['ink-art','mythic-masters','niukou-text','niukou-compose','niukou-knowledge','niukou-reason','niukou-vocabulary','niukou-emotion','niukou-empathy','niukou-dialogue','niukou-vocab-integration','niukou-vocab-usage','niukou-cognition','niukou-neural','niukou-imitation','niukou-learning','niukou-guide','niukou-wordbank','niukou-websearch','niukou-choice','niukou-lab-ui'];
   const html=await readFile(path.join(root,'index.html'),'utf8');
   // packs: skip network by faking manifest? pack-loader will fetch; provide minimal
   sb.fetch=async(u)=>{ if(String(u).includes('manifest.json')) return new Response(JSON.stringify({schemaVersion:1,minCoreVersion:'1.0.0',packs:[]}),{status:200}); return new Response('',{status:404}); };

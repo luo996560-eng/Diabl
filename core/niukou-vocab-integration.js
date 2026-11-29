@@ -63,13 +63,22 @@
     if (!parts.length) return null;
     // cross-check: agreement raises confidence; sources never silently overwrite each other
     // the dictionary entry is the primary meaning; encyclopedia text is only used when no dictionary entry exists (it often describes a work or person with the same title)
-    var meaning = clip(parts[0].text, 238);
+    /* v28.0：長篇來源不再原封不動貼給玩家。先抽出要點，再用鈕釦自己的句式重組；
+       原文留在 sourceText 供審閱時比對，meaning 只放重組後的說法。 */
+    var rawMeaning = clip(parts[0].text, 238), meaning = rawMeaning, gist = '';
+    if (root.NiukouCompose && rawMeaning.length > 90) {
+      try {
+        var merged = parts.map(function (p) { return p.text; }).join('。');
+        var sum = root.NiukouCompose.summarize(merged, { maxPoints: 3, seed: t });
+        if (sum && sum.text && sum.text.length >= 12) { gist = clip(sum.text, 238); meaning = gist; }
+      } catch (e) { /* 重組失敗就退回原文摘要 */ }
+    }
     var aliases = [];
     (wd && wd.aliases || []).forEach(function (a) { var x = norm(clip(a, 24)); if (x && x !== t && aliases.indexOf(x) < 0 && aliases.length < 6) aliases.push(x); });
     var sources = rs.map(function (r) { return { source: r.source, url: clip(r.url, 300), license: clip(r.license, 120), licenseUrl: clip(r.licenseUrl, 300), title: clip(r.title, 60) }; });
     var agree = parts.length > 1 ? NiukouOverlap(parts[0].text, parts[1].text) : 0;
     var confidence = Math.min(0.9, 0.35 + 0.15 * rs.length + 0.25 * agree);
-    return { id: 'draft:' + t, term: t, aliases: aliases, meaning: meaning, register: guessRegister(t, meaning), useWhen: [], avoidWhen: ['把網路詞典摘錄當成唯一定義', '忽略上下文與語氣'], status: 'draft', activeInJudgement: false, confidence: +confidence.toFixed(2), sources: sources, createdAt: new Date().toISOString() };
+    return { id: 'draft:' + t, term: t, aliases: aliases, meaning: meaning, register: guessRegister(t, meaning), useWhen: [], avoidWhen: ['把網路詞典摘錄當成唯一定義', '忽略上下文與語氣'], status: 'draft', activeInJudgement: false, sourceText: rawMeaning, recombined: !!gist, confidence: +confidence.toFixed(2), sources: sources, createdAt: new Date().toISOString() };
   }
   function NiukouOverlap(a, b) {
     return root.NiukouText ? root.NiukouText.similarity(a, b) : 0;

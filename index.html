@@ -180,6 +180,12 @@ button.ghost{background:#fff;color:var(--muted);border:1px solid var(--line-dk);
 .changelogBox .cl-item.green{border-left-color:#22c55e}.changelogBox .cl-item.red{border-left-color:#ef4444}
 .changelogBox .cl-item.pink{border-left-color:#ec4899}
 .changelogBox .cl-t{font-weight:700;margin-bottom:4px}.changelogBox .cl-d{font-size:12.5px;color:var(--muted);line-height:1.7}
+/* v28.0：公告主頁只留公告，其他按鈕與分頁一律不顯示 */
+body.cl-mode .top-actions,body.cl-mode .tabs,body.cl-mode #tabsBar{display:none!important}
+body.cl-mode #status,body.cl-mode #log{display:none!important}
+body.cl-mode .brand .sub{display:none}
+body.cl-mode #mainGrid{grid-template-columns:1fr!important}
+body.cl-mode .side-panel{display:none!important}
 
 /* Misc legacy */
 .statusBadge{display:inline-block;padding:2px 6px;margin:1px;border-radius:4px;font-size:10px;font-weight:bold}
@@ -564,7 +570,11 @@ details.repeat-choices>summary{cursor:pointer;color:var(--muted);font-size:12px;
 </div>
 <div id="toast"></div>
 <script src="./core/pack-loader.js"></script>
+<script src="./core/mythic-masters.js"></script>
 <script src="./core/niukou-text.js"></script>
+<script src="./core/niukou-compose.js"></script>
+<script src="./core/niukou-knowledge.js"></script>
+<script src="./core/niukou-reason.js"></script>
 <script src="./core/niukou-vocabulary.js"></script>
 <script src="./core/niukou-emotion.js"></script>
 <script src="./core/niukou-empathy.js"></script>
@@ -612,10 +622,14 @@ var _saveTimer=null;
 function scheduleSave(){if(_saveTimer)return;if(!S||S.gameOver)return;_saveTimer=setTimeout(function(){_saveTimer=null;if(S&&!S.gameOver)saveGame();},600);}
 
 /* ========== 江湖謠言（更新公告） ========== */
-var CHANGELOG_VERSION='v27.8';
+var CHANGELOG_VERSION='v28.0';
 var CHANGELOG_PAGE=0;
 var CHANGELOG_PER_PAGE=3;
 var CHANGELOG_ITEMS=[
+{cls:'gold',t:'🌟 v28.0 神話師父・鈕釦推理・男女分池大改版',d:'・<b>神話師父從 27 位擴到 63 位</b>：新增 36 位，從三皇五帝一路排到明末清初（黃帝、蚩尤、后羿、女媧、荊軻、韓信、霍去病、曹操、李白、辛棄疾、戚繼光、秦良玉、鄭成功、武松、林沖、魯智深、玉嬌龍…），正邪各 18 位。<br>・每位都有<b>專屬兵器、三階專屬功法、三段專屬故事線、宿敵與師門任務</b>；36 個名稱、36 件兵器、180 門功法（連特性數值）全域唯一，也與原有 27 位零重複，全部是中國古代兵器，不會再出現日本刀。<br>・新增神話師父<b>因果事件</b>：拜師後會依序推演專屬故事、每 12 個月可接一次師門任務（成敗看你指定的能力值），師父的宿敵會找上門；即使沒拜師，也會在江湖上撞見兩尊神話人物對峙。<br>・神話師父的<b>水墨肖像</b>改用水墨人物圖，男女分池：女媧、秦良玉、玉嬌龍、金鑲玉只取女性圖，其餘只取男性圖。'},
+{cls:'purple',t:'🖌 v28.0 紅顏與妻子的男女分池',d:'・原本 100 幅妻子圖裡混了 32 幅男性人物（水墨寫意、臉部線條中性，很容易看錯）。現在<b>男女分池</b>：紅顏與妻子只會拿到 68 幅確認女性的圖，男性圖留給男性角色使用，兩池互斥。<br>・素材清單逐張標註性別，並加上測試：3000 次抽圖不得出現任何一張男性圖。'},
+{cls:'blue',t:'🧠 v28.0 鈕釦：會推理、會查知識、會重組語言',d:'・新增<b>知識圖譜</b>：把 63 位師父、63 件兵器、315 門功法、5 套套裝整理成可查詢的實體，問「黃帝的兵器是什麼」「不屈套裝三件效果」「有幾位師父」都答得出來。<br>・新增<b>推理引擎</b>：比大小（武力還是內力高）、算文字題（300 兩買劍花 120 剩多少）、套規則（壓力滿了會怎樣）、排先後（現在該做什麼）、追因果，並且<b>列出推理步驟</b>讓你看它怎麼想。<br>・新增<b>詞彙重組</b>：查到長篇資料先抽要點、丟掉雜訊，再用自己的句式重說一遍，並檢查與原文的最長重疊比例，避免整段照貼。上網查詞的草稿也改用重組後的說法，原文另存供你比對。<br>・練習場多了「推理與詞彙重組」面板，可以當場試問、看重組示範。'},
+{cls:'red',t:'🔧 v28.0 江湖謠言主頁・套裝加成・事件去重',d:'・<b>江湖謠言成為進遊戲的第一頁</b>：一次只列最新 3 則，其餘收在「顯示更多」；這一頁只留公告，上方功能列與分頁列全部隱藏，不會再因為誤觸別的按鈕而空白或出錯，看完按最下方「進入遊戲」。<br>・<b>套裝加成看得見了</b>：點裝備欄的套裝，會直接列出兩件、三件、五件的效果與五件特效，並標示目前穿了幾件；裝備列表也同步顯示。<br>・<b>事件去重</b>：新增「情境＋三句選項」的事件簽名記憶（近 48 則），情境記憶由 8 則擴到 20 則，避免只換湯不換藥。<br>・<b>薛定諤機制修正</b>：只有當正／中／邪三句本來就難分辨時才隱藏標籤，並打亂順序；明顯一善一惡的事件會直接標示，不再名不符實。<br>・<b>自由輸入判定</b>改為兩段式：鈕釦先說「我讀到你的意思偏向…要對應的抉擇是…」，你按「照此判定」才生效，讀錯可以按「重寫」。<br>・玩家命名欄位不再有範例文字，空白即可。'},
 {cls:'red',t:'🔧 v27.8 動態事件續玩・天賦去重・鈕釦面板不收起',d:'・修復：<b>動態事件</b>（每月即時生成的那種）看到一半重新整理，原本只記得事件 id、找不到就重抽，等於還是能刷事件。現在存檔會保留當前事件的文字與選項快照，讀檔後<b>同一則、同一組選項</b>，選下去的效果與獎勵照原本正／中／邪規則結算。<br>・讀檔若真的需要重抽，會暫停深度對話，避免把「還原失敗」變成一個新對話蓋掉進度。<br>・天賦三選一不再出現兩個同名天賦。<br>・鈕釦練習場的面板記住展開狀態：加入好奇清單、查詢、採用草稿後不會再整段收起來。<br>・新增回歸測試：動態事件續玩＋選項效果一致（共 37 項測試）。'},
 {cls:'red',t:'🔧 v27.7 斷線續玩與存檔救援',d:'・修復：事件看到一半重新整理，同一個月會換一則事件、原本的文字消失（等於可刷事件）。現在會還原你正在看的這一則，選項與文字都一樣。<br>・修復：<b>舊版存檔不再被直接刪除</b>。改版後會先備份、再以現行欄位預設值<b>軟升級</b>載入，這一生得以延續；只有來自更新版本的存檔會被擋下。<br>・成就列表不再出現兩項一模一樣的名稱（45 組重複已加序號，id 與解鎖條件不變）。<br>・移除手機的縮放限制，需要放大文字時可以雙指縮放。<br>・新增 6 項存檔完整性測試：事件還原、欄位齊備、舊檔軟升級、名稱唯一、可縮放。'},
 {cls:'purple',t:'🖌 v27.6 二百一十幅水墨：妻子、寵物、龍套',d:'・<b>妻子與紅顏 100 幅</b>：清冷俠女、溫婉閨秀、明豔歌姬、素雅醫女、江湖女盜、端莊夫人…各年齡、衣色與姿態，宣紙水墨寫意，右下角一枚朱紅小印。紅顏列表與詳情頁都會顯示。每一幅依名字固定綁定，換裝置或重開遊戲也不會換臉。<br>・<b>寵物 50 幅</b>：犬、貓、鷹、蛇、狼、蟲、鼠、蟻、猴、龜、鹿、狐各 4–5 張，同一物種在牠自己的圖裡輪替，進化換階也會換圖。<br>・<b>龍套 60 幅</b>：山賊 20、山賊首領 20、魔教爪牙 20，戰鬥畫面與事件都會顯示；依名稱自動分派派系。<br>・全部轉為 WebP（640px 長邊），總量 15MB，圖片延遲載入，不拖慢開場。<br>・材質、光線與筆觸統一為宣紙水墨，與原有場景、裝備、功法圖同一套語言。'},
@@ -644,40 +658,37 @@ var CHANGELOG_ITEMS=[
   {cls:'blue',t:'💞 伴侶與子女',d:'・伴侶、子女不再因年齡自然死亡（僅戰鬥相關）。<br>・寵物神品資質機率提高並保底。'},
   {cls:'red',t:'🕰 時空之塔',d:'・每 10 層壽命+10、塔內實力×2。<br>・塔天賦來生可選；戰績碼可跨裝置比較。'}
 ];
-function showChangelog(){
-  CHANGELOG_PAGE=0;
-  renderChangelogPage();
+/* v28.0：江湖謠言改為單頁主頁。
+   ・一次最多列 3 則，其餘收在「顯示更多」，不再逼玩家翻 9 頁。
+   ・公告頁只留公告：上方功能列與分頁列全部隱藏，避免在公告頁誤觸其他功能造成空白或錯誤。 */
+var CL_MODE=false,CL_EXPANDED=false;
+function clSetMode(on){
+  CL_MODE=!!on;
+  try{document.body.classList.toggle('cl-mode',CL_MODE);}catch(e){}
+  if(CL_MODE){var tb=document.getElementById('tabsBar');if(tb)tb.style.display='none';}
 }
+function showChangelog(){CL_EXPANDED=false;clSetMode(true);renderChangelogPage();}
 function renderChangelogPage(){
   var el=document.getElementById('event');
   document.getElementById('status').innerHTML='';
-  document.getElementById('log').innerHTML='';
-  document.getElementById('tabsBar').style.display='none';
+  var logEl=document.getElementById('log');if(logEl)logEl.innerHTML='';
   var total=CHANGELOG_ITEMS.length;
-  var start=CHANGELOG_PAGE*CHANGELOG_PER_PAGE;
-  var end=Math.min(start+CHANGELOG_PER_PAGE,total);
-  var pageItems=CHANGELOG_ITEMS.slice(start,end);
-  var hasMore=end<total;
-  var pageNum=CHANGELOG_PAGE+1;
-  var totalPages=Math.ceil(total/CHANGELOG_PER_PAGE);
+  var shown=CL_EXPANDED?CHANGELOG_ITEMS:CHANGELOG_ITEMS.slice(0,3);
   var h='<div class="changelogBox"><div class="cl-title">✦ 江湖謠言 ✦</div>';
-  h+='<div class="cl-ver">版本 '+CHANGELOG_VERSION+' · '+new Date().toLocaleDateString()+' · 第 '+pageNum+'/'+totalPages+' 頁</div>';
-  pageItems.forEach(function(it){
+  h+='<div class="cl-ver">版本 '+CHANGELOG_VERSION+' · '+new Date().toLocaleDateString()+'</div>';
+  shown.forEach(function(it){
     h+='<div class="cl-item '+(it.cls||'')+'"><div class="cl-t">'+it.t+'</div><div class="cl-d">'+it.d+'</div></div>';
   });
-  if(hasMore){
-    h+='<button class="main" onclick="nextChangelogPage()" style="margin-top:12px;background:linear-gradient(180deg,var(--crimson),var(--crimson-dk));border-color:var(--crimson-dk);font-size:15px;padding:12px">▶ 下一頁謠言（'+pageNum+'/'+totalPages+'）</button>';
-  }else{
-    h+='<button class="main" onclick="closeChangelog()" style="margin-top:12px;background:linear-gradient(180deg,var(--crimson),var(--crimson-dk));border-color:var(--crimson-dk);font-size:15px;padding:12px">✓ 關閉公告，進入遊戲</button>';
+  if(total>3){
+    h+='<button type="button" class="ghost" style="margin-top:8px;font-size:13px;width:100%" onclick="toggleChangelogMore()">'+(CL_EXPANDED?'收起，只看最新 3 則':'顯示更多（共 '+total+' 則）')+'</button>';
   }
+  h+='<button class="main" onclick="closeChangelog()" style="margin-top:12px;background:linear-gradient(180deg,var(--crimson),var(--crimson-dk));border-color:var(--crimson-dk);font-size:15px;padding:12px">✓ 進入遊戲</button>';
   h+='</div>';
   el.innerHTML=h;
 }
-function nextChangelogPage(){
-  CHANGELOG_PAGE++;
-  renderChangelogPage();
-}
+function toggleChangelogMore(){CL_EXPANDED=!CL_EXPANDED;renderChangelogPage();}
 function closeChangelog(){
+  clSetMode(false);
   var hasSave=false;try{hasSave=!!localStorage.getItem(SAVE_KEY);}catch(e){}
   if(hasSave){showStartMenu();}else{newGame();}
 }
@@ -715,7 +726,7 @@ function confirmBox(title,msg,onYes,onNo){
   // 點遮罩取消
   box.addEventListener('click',function(e){if(e.target===box)_done(onNo);});
 }
-function resetAll(){
+function resetAll(){if(typeof CL_MODE!=='undefined'&&CL_MODE){toast('請先按最下方的「進入遊戲」');return;}
   if(_confirmOpen)return;
   confirmBox('🗑️ 重置存檔','將清除所有進度與積分，確定嗎？\n\n會清除：目前存檔、積分、輪迴繼承加成、時空之塔已解鎖天賦。\n會保留：時空之塔排行榜、鈕釦學到的語感（可在🧠頁面另行重設），以及一份重置前的本機備份。',function(){
     try{
@@ -2349,6 +2360,17 @@ var MASTERS=[
   {name:'左冷禪',side:'邪道',tier:'神品',era:'明',desc:'嵩山派掌門，五嶽劍派盟主。',weapon:{name:'寒冰劍',slot:'主手',traitKey:'martial',traitVal:27,tier:'絕品'},skills:{'記名':[{name:'嵩山劍法',stype:'劍法',tier:'良品',key:'martial',val:10}],'親傳':[{name:'大嵩陽手',stype:'掌法',tier:'絕品',key:'martial',val:26},{name:'寒冰真氣',stype:'內功',tier:'上品',key:'inner',val:18}],'關門':[{name:'寒冰神掌',stype:'掌法',tier:'神品',key:'martial',val:42},{name:'五嶽盟主氣',stype:'內功',tier:'神品',key:'inner',val:34}]}}
 ];
 
+/* v28.0：神話師父併入師父池（資料由 core/mythic-masters.js 提供，源檔在 data/）。
+ * 原本 27 位武俠宗師保留，另外加入 36 位從三皇五帝到明末清初的神話師父，
+ * 名稱、兵器、180 門功法都與原有資料零重複，並分正邪。 */
+(function mergeMythicMasters(){
+  if(typeof MYTHIC_MASTERS==='undefined'||!MYTHIC_MASTERS.length)return;
+  var seen={};MASTERS.forEach(function(m){seen[m.name]=1;});
+  MYTHIC_MASTERS.forEach(function(m){
+    if(!m||!m.name||seen[m.name])return;
+    seen[m.name]=1;MASTERS.push(m);
+  });
+})();
 var RIDDLES=[
   {q:'丐幫幫主，降龍十八掌，人稱北丐。',a:'洪七公',opts:['洪七公','黃藥師','歐陽鋒','一燈大師']},
   {q:'白駝山莊主，蛤蟆功，人稱西毒。',a:'歐陽鋒',opts:['歐陽鋒','洪七公','黃藥師','周伯通']},
@@ -2513,6 +2535,21 @@ function applySetToEquip(eq){
   eq.canLevel=true;eq.level=eq.level||1;eq.exp=eq.exp||0;eq.expNext=eq.expNext||90;
   eq.setBreakthrough=!!eq.setBreakthrough;
   return eq;
+}
+
+/* v28.0：套裝加成面板（裝備欄與單件詳情共用；原本詳情頁只寫套裝名，看不到 2/3/5 件效果） */
+function setBonusHTML(sid,n,compact){
+  var st=EQUIPMENT_SETS[sid];if(!st)return '';
+  n=Number(n)||0;
+  var h='<div style="margin:6px 0;padding:8px;background:#f5efe6;border-radius:6px;border-left:3px solid '+st.color+'">';
+  h+='<div style="color:'+st.color+';font-size:13px;font-weight:bold">'+st.icon+' '+st.name+'套裝（'+n+'/5）</div>';
+  h+='<div style="font-size:11px;margin-top:4px;line-height:1.75">';
+  h+='<div style="color:'+(n>=2?'#2f7d4a':'#5a4630')+'">【2件】'+formatBonus(st.bonus2)+(n>=2?'　✓ 已生效':'')+'</div>';
+  h+='<div style="color:'+(n>=3?'#2f7d4a':'#5a4630')+'">【3件】'+formatBonus(st.bonus3)+(n>=3?'　✓ 已生效':'')+'</div>';
+  h+='<div style="color:'+(n>=5?'#b7791f':'#5a4630')+'">【5件】'+formatBonus(st.bonus5)+'　✦ '+st.special5.name+'：'+st.special5.desc+(n>=5?'　✓ 已生效':'')+'</div>';
+  if(!compact&&n<5)h+='<div style="font-size:10.5px;color:var(--muted);margin-top:4px">再穿 '+(5-n)+' 件可啟動 5 件特效</div>';
+  h+='</div></div>';
+  return h;
 }
 function formatBonus(b){
   if(!b)return '無';
@@ -5622,6 +5659,89 @@ function buildMasterCausalEvents(){
   return list.filter(function(e){return !hasSeenEvent(e.id);});
 }
 
+/* ---------- v28.0 神話師父：專屬故事線、師門任務、宿敵因果 ---------- */
+function mythicState(){
+  if(!S._mythic||typeof S._mythic!=='object')S._mythic={arc:0,missions:0,lastMission:null,rival:{},feuds:0};
+  if(!S._mythic.rival)S._mythic.rival={};
+  return S._mythic;
+}
+var MYTHIC_CHECK_LABEL={martial:'武力',inner:'內力',wisdom:'悟性',fortune:'福緣',calm:'靜'};
+function buildMythicMasterEvents(){
+  var list=[];
+  if(!S.master)return list;
+  var m=findMaster(S.master.name);
+  if(!m||!m.mythic)return list;
+  var st=mythicState(),story=m.story||[];
+  /* 1) 三段專屬故事線：文字來自該師父自己的 story，不是通用模板 */
+  if(st.arc<3&&S.age>=16&&story[st.arc]){
+    var idx=st.arc,sid='my_story_'+m.name+'_'+idx;
+    if(!hasSeenEvent(sid)){
+      list.push({id:sid,once:true,r:'encounter',age:[16,99],scene:'sect',priority:92,
+        t:'【師門・'+m.name+'】'+story[idx],
+        o:[
+          {t:'凝神聽命，請師父明示',path:'good',f:function(s){var M=mythicState();M.arc=Math.max(M.arc,idx+1);recordPath('good');s.righteous+=4;s.wisdom+=2;return '你把這番話記在心裡。俠氣 +4　悟性 +2<br>【師門】'+m.name+'的故事又推進一段。';}},
+          {t:'先問清來龍去脈，再作決定',path:'neutral',f:function(s){var M=mythicState();M.arc=Math.max(M.arc,idx+1);recordPath('neutral');s.wisdom+=3;s.calm+=1;return '師父難得地說起舊事。悟性 +3　靜 +1';}},
+          {t:'以自己的方式回應，不循師門舊規',path:'neutral',f:function(s){var M=mythicState();M.arc=Math.max(M.arc,idx+1);recordPath('neutral');s.fortune+=3;s.martial+=1;return '師父看了你半晌，沒有責備。福緣 +3　武力 +1';}},
+          {t:'表面應下，心裡另有盤算',path:'evil',f:function(s){var M=mythicState();M.arc=Math.max(M.arc,idx+1);recordPath('evil');s.demonic+=3;s.wisdom+=1;return '你低頭稱是。魔性 +3　悟性 +1';}}
+        ]});
+    }
+  }
+  /* 2) 師門任務：每 12 個月可接一次，成敗看該任務指定的能力值＋擲骰 */
+  if(m.mission&&st.arc>=1&&(st.lastMission==null||S.totalMonths-st.lastMission>=12)&&S.age>=18){
+    var mid='my_mission_'+m.name+'_'+Math.floor((S.totalMonths||0)/12);
+    if(!hasSeenEvent(mid)){
+      var miss=m.mission,key=miss.check||'martial',label=MYTHIC_CHECK_LABEL[key]||'武力',diff=miss.diff||35;
+      list.push({id:mid,once:true,r:'rare',age:[18,99],scene:'sect',priority:86,
+        t:'【師門任務・'+miss.name+'】'+miss.desc+'　'+m.name+'道：「'+miss.enemy+'盤據此地，你去走一趟。」',
+        o:[
+          {t:'親自前往，正面迎敵',path:'good',f:function(s){var M=mythicState();M.lastMission=S.totalMonths;M.missions++;recordPath('good');var ok=((s[key]||0)+rnd(20))>=diff;if(ok){s.fame+=6;s.righteous+=5;s.money+=60;return '【師門任務】你以'+label+'鎮住'+miss.enemy+'，任務成了。俠氣 +5　名聲 +6　銀兩 +60';}s.hp-=12;s.stress+=6;return '【師門任務】'+miss.enemy+'比預想難纏，你負傷而退（氣血 -12　壓力 +6）。';}},
+          {t:'帶同門同行，穩紮穩打',path:'neutral',f:function(s){var M=mythicState();M.lastMission=S.totalMonths;recordPath('neutral');var ok=(((s[key]||0)+rnd(20)+6))>=diff;if(ok){s.fame+=3;s.wisdom+=2;return '【師門任務】眾人合力，總算辦妥。名聲 +3　悟性 +2';}s.stress+=4;return '【師門任務】人多反而掣肘，事情辦得勉強（壓力 +4）。';}},
+          {t:'暗中行事，不與正面衝突',path:'neutral',f:function(s){var M=mythicState();M.lastMission=S.totalMonths;recordPath('neutral');var ok=((s.wisdom||0)+rnd(20))>=diff-4;if(ok){s.wisdom+=4;s.fortune+=3;return '【師門任務】你避實擊虛，悄悄了結此事。悟性 +4　福緣 +3';}s.stress+=3;return '【師門任務】計畫出了差錯，只能收手（壓力 +3）。';}},
+          {t:'藉任務之名，私下吞了這筆好處',path:'evil',f:function(s){var M=mythicState();M.lastMission=S.totalMonths;recordPath('evil');s.demonic+=6;s.money+=140;return '【師門任務】你把該交回師門的東西留下了。魔性 +6　銀兩 +140';}}
+        ]});
+    }
+  }
+  /* 3) 宿敵因果：師父的 rival 找上門 */
+  if(m.rival&&!st.rival[m.rival]&&S.age>=20){
+    var rid='my_rival_'+m.name;
+    if(!hasSeenEvent(rid)){
+      var rm=findMaster(m.rival);
+      list.push({id:rid,once:true,r:'crisis',age:[20,99],scene:'jianghu',priority:90,
+        t:'【宿怨】'+m.name+'與'+m.rival+'的舊帳被人翻了出来。'+(rm?'「'+rm.desc+'」':'江湖上人人都知道這兩人的恩怨。')+'如今'+m.rival+'的門人找上你，要你替師門表態。',
+        o:[
+          {t:'站在師父這邊，當眾斷了舊怨',path:'good',f:function(s){var M=mythicState();M.rival[m.rival]=1;recordPath('good');s.righteous+=6;s.fame+=5;s.martial+=2;return '你當眾表明立場。俠氣 +6　名聲 +5　武力 +2<br>【因果】'+m.rival+'一脈自此視你為敵。';}},
+          {t:'居中調停，盼兩家各退一步',path:'neutral',f:function(s){var M=mythicState();M.rival[m.rival]=1;recordPath('neutral');s.wisdom+=5;s.fame+=2;s.calm+=2;return '你費盡唇舌，總算壓下這一場。悟性 +5　靜 +2';}},
+          {t:'暗地通風報信，兩邊都賣人情',path:'evil',f:function(s){var M=mythicState();M.rival[m.rival]=1;recordPath('evil');s.demonic+=8;s.money+=120;s.wisdom+=2;return '你兩頭傳話，從中取利。魔性 +8　銀兩 +120';}},
+          {t:'倒向'+m.rival+'，出賣師門虛實',path:'evil',f:function(s){var M=mythicState();M.rival[m.rival]=1;ensureCausal().masterRelation='betrayed';recordPath('evil');s.demonic+=14;s.money+=180;s.fame-=6;return '你把師門的底細交了出去。魔性 +14　銀兩 +180　名聲 -6<br>【因果】師門遲早會知道。';}}
+        ]});
+    }
+  }
+  return list.filter(function(e){return !hasSeenEvent(e.id);});
+}
+/* 神話師父之間的因果：不需要拜師，江湖上兩尊神話人物對上了，你在場 */
+function buildMythicFeudEvents(){
+  var list=[];
+  if(typeof MYTHIC_MASTERS==='undefined'||!MYTHIC_MASTERS.length)return list;
+  if(S.age<22)return list;
+  var st=mythicState();
+  if(st.feuds>=4)return list;
+  var pairs=MYTHIC_MASTERS.filter(function(m){return m.rival&&!hasSeenEvent('mf_'+m.name+'_'+m.rival);});
+  if(!pairs.length)return list;
+  if(!chance(0.5))return list;
+  var a=pick(pairs),b=a.rival,bm=findMaster(b);
+  var id='mf_'+a.name+'_'+b;
+  var goodSide=a.side==='正道'?a:b,evilSide=a.side==='正道'?b:a;
+  list.push({id:id,once:true,r:'crisis',age:[22,99],scene:'jianghu',priority:36,
+    t:'【神話因果】'+a.name+'與'+b+'在江湖上正面對上了。'+(bm?'「'+bm.desc+'」':'')+'兩人各據一方，四周的人都不敢出聲。你正好在場。',
+    o:[
+      {t:'站到'+goodSide.name+'身後',path:'good',f:function(s){mythicState().feuds++;recordPath('good');s.righteous+=7;s.fame+=6;return '你站了過去。俠氣 +7　名聲 +6<br>【因果】'+goodSide.name+'記住了你這個人。';}},
+      {t:'站到'+evilSide.name+'身後',path:'evil',f:function(s){mythicState().feuds++;recordPath('evil');s.demonic+=7;s.money+=80;return '你站了過去。魔性 +7　銀兩 +80<br>【因果】'+evilSide.name+'記住了你這個人。';}},
+      {t:'退到人群裡，看這一場如何收場',path:'neutral',f:function(s){mythicState().feuds++;recordPath('neutral');s.wisdom+=4;s.calm+=3;return '你退了一步，把這一幕看進眼裡。悟性 +4　靜 +3';}},
+      {t:'趁亂取走兩人爭奪之物',path:'evil',f:function(s){mythicState().feuds++;recordPath('evil');s.demonic+=5;s.money+=160;s.fame-=3;return '東西到手，你也成了兩邊都要問一句的人。魔性 +5　銀兩 +160　名聲 -3';}}
+    ]});
+  return list;
+}
+
 /* 立場因果：依累積路徑觸發 */
 function buildAlignmentCausalEvents(){
   var list=[];
@@ -6495,7 +6615,7 @@ function ddFeedback(idx,correct){
 }
 function ddFeedbackFix(idx){window._ddFixIdx=idx;renderDeepDialogue();}
 /* ========== 🧠 鈕釦對話練習場 ========== */
-function openNiukouLab(){TAB='niukou';document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});renderEvent();try{render();}catch(e){}}
+function openNiukouLab(){if(typeof CL_MODE!=='undefined'&&CL_MODE){toast('請先按最下方的「進入遊戲」');return;}TAB='niukou';document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});renderEvent();try{render();}catch(e){}}
 window._nkWordSearch={result:null,error:'',busy:false};
 async function nkLookupWiktionary(){
   var field=document.getElementById('nkSearchTerm'),term=field?field.value.trim():'';
@@ -7189,7 +7309,7 @@ function wsPickSituation(cat,place){
   if(!keys.length)return null;
   var fresh=keys.filter(function(k){return recent.indexOf(k)<0;});
   var k=wsPick(fresh.length?fresh:keys);
-  recent.push(k);if(recent.length>8)recent.shift();S._wsRecent=recent;
+  recent.push(k);if(recent.length>20)recent.shift();S._wsRecent=recent;
   return k;
 }
 var WS_FOLLOW={
@@ -7216,6 +7336,45 @@ function wsFreshOpt(pool,d,taken){
     if(!best)best={t:t,r:wsFill(x[1],d)};
   }
   return best;
+}
+/* ---------- v28.0 事件去重與「真・薛定諤」判定 ---------- */
+var EV_SIG_LIMIT=48;
+function dynamicEventSignature(sitKey,a,b,c){
+  return String(sitKey||'')+'#'+[a,b,c].map(function(x){return normalizeChoiceText(x).slice(0,40);}).join('#');
+}
+function eventSignatureSeen(sig){
+  if(!sig||!S)return false;
+  var list=S._evSigs||[];
+  return list.indexOf(sig)>=0;
+}
+function rememberEventSignature(sig){
+  if(!sig||!S)return;
+  if(!Array.isArray(S._evSigs))S._evSigs=[];
+  if(S._evSigs.indexOf(sig)>=0)return;
+  S._evSigs.push(sig);
+  if(S._evSigs.length>EV_SIG_LIMIT)S._evSigs.splice(0,S._evSigs.length-EV_SIG_LIMIT);
+}
+/* 判斷一組正／中／邪選項是否「本來就難分辨」。
+   若正選項自帶惡意、或邪選項沒有半點惡意、或正選項毫無善行意味，才算模稜兩可；
+   明顯一善一惡的事件就不該掛「薛定諤」的名，直接標示正／中／邪。 */
+var EV_GOOD_CUES=/救|護|助|義|扶|醫|贈|守|恕|放過|收留|安葬|施|援|照應|溫言|以禮|請大夫|送|還|賠|替|讓|稟|報官|開導|勸|分給|布施/;
+var EV_EVIL_CUES=/殺|奪|搶|騙|逼|賣|凌|辱|嘲|譏|踢|丟|威脅|敲詐|勒索|栽贓|嫁禍|偷|盜|焚|燒|下毒|算計|利用|冷臉|推開|驅|趕|嫌|貪|賄|出賣|斷|斬|毒|騙取|硬搶|強佔|霸佔/;
+function evCueHits(text,re){
+  var s=String(text||''),m=s.match(new RegExp(re.source,'g'));
+  return m?m.length:0;
+}
+function eventPathIsAmbiguous(goodT,neuT,evilT){
+  var gs=evCueHits(goodT,EV_GOOD_CUES),ge=evCueHits(goodT,EV_EVIL_CUES);
+  var es=evCueHits(evilT,EV_EVIL_CUES);
+  if(ge>0)return true;      // 正選項自己就帶著惡意 → 善惡難辨
+  if(es===0)return true;    // 邪選項看不出惡意 → 標籤會誤導
+  if(gs===0)return true;    // 正選項看不出善行 → 標籤會誤導
+  return false;
+}
+function shuffleEventOptions(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
 }
 function buildFollowupEvent(fu){
   if(!fu||!fu.choice)return null;
@@ -7251,22 +7410,28 @@ function generateDynamicEvent(){
     var dd0=wsMakeCtx(sk,place);if(!dd0)continue;
     var tk=[],g0=wsFreshPair(sk,'g0',dd0,tk),n0=wsFreshPair(sk,'n2',dd0,tk),e0=wsFreshPair(sk,'e3',dd0,tk);
     var simN=(g0.sim?1:0)+(n0.sim?1:0)+(e0.sim?1:0);
-    if(!bestPick||simN<bestPick.simN)bestPick={si:si,scene:scene,place:place,cat:cat,sitKey:sk,d:dd0,good:g0,neu:n0,evil:e0,simN:simN};
-    if(simN===0)break;
+    // v28.0 去重：整則事件的「情境＋三句選項」簽名若近 40 則內出現過，加重扣分，避免只換湯不換藥。
+    var sig=dynamicEventSignature(sk,g0.t,n0.t,e0.t);
+    var repeated=eventSignatureSeen(sig)?2:0;
+    var score=simN+repeated;
+    if(!bestPick||score<bestPick.simN)bestPick={si:si,scene:scene,place:place,cat:cat,sitKey:sk,d:dd0,good:g0,neu:n0,evil:e0,simN:score,sig:sig};
+    if(score===0)break;
     if(S._wsRecent&&S._wsRecent.length)S._wsRecent.pop();
   }
   if(!bestPick)return null;
   si=bestPick.si;scene=bestPick.scene;place=bestPick.place;cat=bestPick.cat;
   var sitKey=bestPick.sitKey,sit=WS_LIB.sit[sitKey],d=bestPick.d;
-  if(!S._wsRecent)S._wsRecent=[];if(S._wsRecent[S._wsRecent.length-1]!==sitKey){S._wsRecent.push(sitKey);if(S._wsRecent.length>8)S._wsRecent.shift();}
+  rememberEventSignature(bestPick.sig);
+  if(!S._wsRecent)S._wsRecent=[];if(S._wsRecent[S._wsRecent.length-1]!==sitKey){S._wsRecent.push(sitKey);if(S._wsRecent.length>20)S._wsRecent.shift();}
   var stpl=wsPick(sit.setups),setup=wsFill(stpl,d);
   var op=wsFill(wsPick(/夜|天色|黃昏|清晨|晌午|雨|雪|月色/.test(stpl)?WS_OPEN_NOTIME:WS_OPEN),d);
   if(op.indexOf('你')>=0&&setup.charAt(0)==='你')setup=setup.slice(1);
   var detail=wsPick(scene.detail||['']);
   var text=op+(detail?detail+'。':'')+setup;
   var good=bestPick.good,neu=bestPick.neu,evil=bestPick.evil;
-  // v27.0 薛定諤機制：部分動態事件隱藏善惡標籤，選項只呈現表象，揭曉前善惡並存
-  var hiddenPath=chance(0.55);
+  // v28.0 薛定諤機制修正：只有在「正／中／邪三句本來就難分辨」時才隱藏標籤。
+  // 若正選項明顯行善、邪選項明顯作惡，硬把標籤藏起來反而名不符實（使用者反映的「薛定諤的貓」問題）。
+  var hiddenPath=eventPathIsAmbiguous(good.t,neu.t,evil.t)?chance(0.85):false;
   var pGood=hiddenPath?'':'【正道】',pNeu=hiddenPath?'':'【中立】',pEvil=hiddenPath?'':'【邪道】';
   if(hiddenPath)text+='此情此景，善惡難辨，全憑本心取捨。';
   var id='dyn_'+si+'_'+sitKey+'_'+(S.totalMonths||0)+'_'+rnd(1e9);
@@ -7274,11 +7439,14 @@ function generateDynamicEvent(){
   var vis=wsVis(cat,place);
   var fu={sit:sitKey,L:sit.label,S:d.S,G:d.G,P:place,vis:vis,choice:null};
   S._dynFollowup=fu;
-  return {id:id,r:'daily',scene:place,vis:vis,t:text,o:[
+  var dynOpts=[
     {t:pGood+good.t,path:'good',hidePathTag:hiddenPath,res:good.r,eff:'dyn',f:function(s){recordPath('good');fu.choice='good';var g=3+rnd(3);s.righteous+=g;s.fame+=rnd(3);if(s.demonic>0)s.demonic=Math.max(0,s.demonic-1);return '【正道】'+good.r+grantAttr(1,0);}},
     {t:pNeu+neu.t,path:'neutral',hidePathTag:hiddenPath,res:neu.r,eff:'dyn',f:function(s){recordPath('neutral');fu.choice='neutral';s.wisdom+=1+rnd(2);s.fortune+=rnd(2);if(chance(0.5))s.calm+=1;return '【中立】'+neu.r;}},
     {t:pEvil+evil.t,path:'evil',hidePathTag:hiddenPath,res:evil.r,eff:'dyn',f:function(s){recordPath('evil');fu.choice='evil';var e=3+rnd(3);s.demonic+=e;s.money+=15+rnd(40);if(s.righteous>0)s.righteous=Math.max(0,s.righteous-1);s.stress+=1+rnd(2);return '【邪道】'+evil.r;}}
-  ]};
+  ];
+  // 標籤藏起來時打亂順序，否則「第一個永遠是正道」等於沒藏。
+  if(hiddenPath)dynOpts=shuffleEventOptions(dynOpts);
+  return {id:id,r:'daily',scene:place,vis:vis,t:text,o:dynOpts};
 }
 /* 會重複出現的特殊事件（有緣人、受傷生靈、幼獸、子女降生）：效果不變，文字輪替並避開已看過的句子 */
 var WS_VARIANTS={
@@ -7333,7 +7501,7 @@ function _pickEventInner(){
     for(var i=0;i<all.length;i++){if(all[i].id===nextId)return convertEvent(all[i]);}
   }
   // 1) 因果弧優先
-  var causal=buildMasterCausalEvents().concat(buildAlignmentCausalEvents()).concat(buildKillMasterEvents()).concat(buildInterMasterEvents());
+  var causal=buildMasterCausalEvents().concat(buildMythicMasterEvents()).concat(buildMythicFeudEvents()).concat(buildAlignmentCausalEvents()).concat(buildKillMasterEvents()).concat(buildInterMasterEvents());
   causal=causal.filter(function(e){
     if(e.once&&hasSeenEvent(e.id))return false;
     if(e.age&&(S.age<e.age[0]||S.age>e.age[1]))return false;
@@ -7970,7 +8138,7 @@ function buildSaveObject(){
     achievements:S.achievements||{},achieveStats:S.achieveStats||{},
     TOTAL_SCORE:TOTAL_SCORE,_statsInherited:S._statsInherited||false,
     hasAuctionTicket:S.hasAuctionTicket||false,auctionFragments:S.auctionFragments||0,
-    companionPity:S._companionPity||0,specialStreak:S._specialStreak||0,autoSellTiers:S.autoSellTiers||null,autoUseItem:!!S.autoUseItem,autoPlay:false,autoPreferAlign:S.autoPreferAlign||'none',autoPreferBattle:!!S.autoPreferBattle,autoPreferSpend:S.autoPreferSpend!==false,autoPetSave:S.autoPetSave!==false,autoPetMinTier:S.autoPetMinTier||'凡品',autoPartnerMeet:S.autoPartnerMeet!==false,autoPartnerMinTier:S.autoPartnerMinTier||'上品',autoPartnerInteract:S.autoPartnerInteract!==false,autoFillConfidanteFirst:!!S.autoFillConfidanteFirst,autoConfidanteMinTier:S.autoConfidanteMinTier||'凡品',autoAcceptMaster:!!S.autoAcceptMaster,autoDestinyBond:S.autoDestinyBond!==false,autoSkipTower:S.autoSkipTower!==false,autoBounty:!!S.autoBounty,tower:S.tower||null,towerTalentId:S.towerTalentId||null,towerTalentName:S.towerTalentName||null,maxAge:S.maxAge||100,wg:S._wg||null,ptBag:S._ptBag||null,ptBagM:S._ptBagM||null,ptVar:S._ptVar||null,lastBirthMonth:(S._lastBirthMonth==null?null:S._lastBirthMonth),spShown:S._spShown||null,wsRecent:S._wsRecent||null,wsSeenVariantT:S._wsSeenVariantT||null,
+    companionPity:S._companionPity||0,specialStreak:S._specialStreak||0,autoSellTiers:S.autoSellTiers||null,autoUseItem:!!S.autoUseItem,autoPlay:false,autoPreferAlign:S.autoPreferAlign||'none',autoPreferBattle:!!S.autoPreferBattle,autoPreferSpend:S.autoPreferSpend!==false,autoPetSave:S.autoPetSave!==false,autoPetMinTier:S.autoPetMinTier||'凡品',autoPartnerMeet:S.autoPartnerMeet!==false,autoPartnerMinTier:S.autoPartnerMinTier||'上品',autoPartnerInteract:S.autoPartnerInteract!==false,autoFillConfidanteFirst:!!S.autoFillConfidanteFirst,autoConfidanteMinTier:S.autoConfidanteMinTier||'凡品',autoAcceptMaster:!!S.autoAcceptMaster,autoDestinyBond:S.autoDestinyBond!==false,autoSkipTower:S.autoSkipTower!==false,autoBounty:!!S.autoBounty,tower:S.tower||null,towerTalentId:S.towerTalentId||null,towerTalentName:S.towerTalentName||null,maxAge:S.maxAge||100,wg:S._wg||null,ptBag:S._ptBag||null,ptBagM:S._ptBagM||null,ptVar:S._ptVar||null,lastBirthMonth:(S._lastBirthMonth==null?null:S._lastBirthMonth),spShown:S._spShown||null,wsRecent:S._wsRecent||null,wsSeenVariantT:S._wsSeenVariantT||null,evSigs:S._evSigs||null,mythic:S._mythic||null,
     saveTime:Date.now()
   };
 }
@@ -8040,7 +8208,7 @@ function importSave(){
   };
   input.click();
 }
-function openSaveIO(){
+function openSaveIO(){if(typeof CL_MODE!=='undefined'&&CL_MODE){toast('請先按最下方的「進入遊戲」');return;}
   if(BATTLE){toast('戰鬥中無法開啟');return;}
   var el=document.getElementById('event');
   var h='<h2>💾 存檔備份 / 還原</h2>';
@@ -8092,7 +8260,7 @@ function loadGame(){
   S.maxAge=(typeof d.maxAge==='number'&&d.maxAge>=100)?d.maxAge:100+((S.tower&&S.tower.lifespanGained)||0);
   S._wg=d.wg||null;
   try{if(d._wg&&d._wg!==wgSignSave(d)){setTimeout(function(){try{wgFlag('save','');}catch(e){}},700);}}catch(e){}
-  S._ptBag=Array.isArray(d.ptBag)?d.ptBag:null;S._ptBagM=Array.isArray(d.ptBagM)?d.ptBagM:null;S._ptVar=d.ptVar||null;S._lastBirthMonth=(typeof d.lastBirthMonth==='number')?d.lastBirthMonth:null;S._spShown=d.spShown||null;S._wsRecent=Array.isArray(d.wsRecent)?d.wsRecent:null;S._wsSeenVariantT=d.wsSeenVariantT||null;
+  S._ptBag=Array.isArray(d.ptBag)?d.ptBag:null;S._ptBagM=Array.isArray(d.ptBagM)?d.ptBagM:null;S._ptVar=d.ptVar||null;S._lastBirthMonth=(typeof d.lastBirthMonth==='number')?d.lastBirthMonth:null;S._spShown=d.spShown||null;S._wsRecent=Array.isArray(d.wsRecent)?d.wsRecent:null;S._wsSeenVariantT=d.wsSeenVariantT||null;S._evSigs=Array.isArray(d.evSigs)?d.evSigs.slice(-EV_SIG_LIMIT):null;S._mythic=(d.mythic&&typeof d.mythic==='object')?d.mythic:null;
   initAchievements();
   ensureCausal();
   if(S.deepDialoguePending&&S._dd)S.currentEvent={id:'dd_'+S._dd.npcId,t:'深度對話',o:[]};
@@ -8240,8 +8408,8 @@ function loadGame(){
   render();renderEvent();
   return true;
 }
-function manualSave(){if(!S||!S.playerName||S.gameOver){toast('無法存檔');return;}if(saveGame())toast('✓ 已存檔');else toast('✗ 存檔失敗');}
-function manualLoad(){var h=false;try{h=!!localStorage.getItem(SAVE_KEY);}catch(e){}if(!h){toast('沒有存檔');return;}confirmBox('📂 讀取存檔','覆蓋當前進度，確定嗎？',function(){if(!loadGame())toast('讀取失敗');else toast('✓ 已讀取');});}
+function manualSave(){if(typeof CL_MODE!=='undefined'&&CL_MODE){toast('請先按最下方的「進入遊戲」');return;}if(!S||!S.playerName||S.gameOver){toast('無法存檔');return;}if(saveGame())toast('✓ 已存檔');else toast('✗ 存檔失敗');}
+function manualLoad(){if(typeof CL_MODE!=='undefined'&&CL_MODE){toast('請先按最下方的「進入遊戲」');return;}var h=false;try{h=!!localStorage.getItem(SAVE_KEY);}catch(e){}if(!h){toast('沒有存檔');return;}confirmBox('📂 讀取存檔','覆蓋當前進度，確定嗎？',function(){if(!loadGame())toast('讀取失敗');else toast('✓ 已讀取');});}
 
 /* ========== 師門 ========== */
 function findMaster(name){for(var i=0;i<MASTERS.length;i++)if(MASTERS[i].name===name)return MASTERS[i];return null;}
@@ -8252,6 +8420,16 @@ function getEligibleMasters(){
   else{if(S.exiledFrom==='正道'&&align<=-20)eligible=MASTERS.filter(function(m){return m.side==='邪道'&&m.name!==S.master0Name;});else if(S.exiledFrom==='邪道'&&align>=20)eligible=MASTERS.filter(function(m){return m.side==='正道'&&m.name!==S.master0Name;});}
   return eligible;
 }
+/* v28.0：神話師父與原有宗師分開抽取。神話師父數量多、來歷更遠，20 歲後才有機緣遇見，
+   且只佔四成，避免一開局就被上古人物包圍，也讓玩家不容易一次看完所有師父。 */
+function pickMasterCandidate(list){
+  if(!list||!list.length)return null;
+  var mythic=[],classic=[];
+  list.forEach(function(m){(m&&m.mythic?mythic:classic).push(m);});
+  var allowMythic=S.age>=20&&mythic.length&&chance(0.4);
+  var pool=allowMythic?mythic:(classic.length?classic:mythic);
+  return pick(pool);
+}
 function tryMasterEncounter(){
   if(S.age<16)return false;
   if(S.master){
@@ -8261,12 +8439,12 @@ function tryMasterEncounter(){
       return m.name!==S.master.name&&m.name!==S.master0Name&&met.indexOf(m.name)<0;
     });
     if(!others.length)return false;
-    S.destinyEncounterPending=pick(others);
+    S.destinyEncounterPending=pickMasterCandidate(others);
     return true;
   }
   if(S.exileCount>=2)return false;
   var el=getEligibleMasters();if(el.length===0)return false;
-  if(!chance(0.025))return false;S.masterEncounterPending=pick(el);return true;
+  if(!chance(0.025))return false;S.masterEncounterPending=pickMasterCandidate(el);return true;
 }
 function renderMasterEncounter(){
   var m=S.masterEncounterPending;if(!m)return;
@@ -8274,7 +8452,9 @@ function renderMasterEncounter(){
   var h='<div class="scene-sect"><div class="ink-banner sm"></div></div><h2>✦ 奇遇 ✦</h2><p>你在江湖遊歷時，遇到了一位氣度非凡之人……</p>';
   h+='<div class="masterCard">'+masterPortraitHTML(m.name,true)+'<div class="mn" style="color:'+(m.side==='正道'?'#2f7d4a':'#ef4444')+'">'+m.name+'</div>';
   h+='<div class="ms">'+(m.side==='正道'?'【正道宗師】':'【邪道巨擘】')+'　品階：<span style="color:'+TIERS[m.tier].c+'">'+m.tier+'</span></div>';
-  h+='<div class="mdesc">「'+m.desc+'」</div></div>';
+  h+='<div class="mdesc">「'+m.desc+'」</div>';
+  if(m.mythic&&m.story&&m.story[0])h+='<div class="mdesc" style="color:var(--muted);font-size:13px">'+escapeEventHTML(m.story[0])+'</div>';
+  h+='</div>';
   h+='<button class="option" onclick="acceptMaster()">上前拜見</button><button class="option" onclick="declineMaster()">拱手告辭</button>';
   el.innerHTML=h;
 }
@@ -10293,6 +10473,7 @@ function rememberChoiceText(key){if(!key||!S)return;if(!Array.isArray(S.seenOptT
   if(S.seenOptTexts.length>SEEN_OPT_LIMIT){S.seenOptTexts.splice(0,S.seenOptTexts.length-SEEN_OPT_LIMIT);S._choiceSimilarityIndex=null;return;}var ix=ensureChoiceSimilarityIndex();choiceBigrams(key).forEach(function(g){if(!ix[g])ix[g]=Object.create(null);ix[g][key]=1;});}
 /* ---------- v27.5 鈕釦・自由回應 ---------- */
 var FREE_CHOICE_OPEN=false,FREE_CHOICE_TEXT='',PENDING_VERDICT='';
+var PENDING_FREE_PICK=null;
 function optPlainText(o){
   var t='';
   try{t=formatOptLabel(o)||'';}catch(e){t='';}
@@ -10333,9 +10514,33 @@ function submitFreeChoice(){
   if(!j.relevant){say(NiukouChoice.explain(j),true);return;}
   var idx=NiukouChoice.pickIndex(j);
   if(idx<0||!oa[idx]){say('鈕釦找不到對應的抉擇，換個說法試試。',true);return;}
-  PENDING_VERDICT=NiukouChoice.explain(j)+'；對應抉擇：'+optPlainText(oa[idx]);
+  // v28.0：不再直接套用判定。先讓玩家看見「鈕釦理解成什麼、要對應到哪個抉擇」，
+  // 確認後才生效，避免鈕釦讀錯語意就替玩家做了決定（使用者反映的判定爭議）。
+  PENDING_FREE_PICK={idx:idx,text:text,summary:NiukouChoice.explain(j),opt:optPlainText(oa[idx]),pack:pack};
+  var box=document.querySelector('.nk-free-box');
+  if(box){
+    box.innerHTML='<p class="nk-free-hint">鈕釦讀到你的意思偏向：<b>'+escapeEventHTML(NiukouChoice.explain(j))+'</b><br>'+
+      '要對應的抉擇是：<b>'+escapeEventHTML(PENDING_FREE_PICK.opt)+'</b><br>'+
+      '若讀錯了，按「重寫」換句話說；沒問題就按「照此判定」。</p>'+
+      '<div class="nk-free-row"><button type="button" class="main nk-free-send" onclick="confirmFreeChoice()">照此判定</button>'+
+      '<button type="button" class="ghost" onclick="cancelFreeChoice()">重寫</button></div>';
+  }else{
+    PENDING_VERDICT=PENDING_FREE_PICK.summary+'；對應抉擇：'+PENDING_FREE_PICK.opt;
+    PENDING_FREE_PICK=null;FREE_CHOICE_OPEN=false;FREE_CHOICE_TEXT='';choose(idx);
+  }
+}
+function confirmFreeChoice(){
+  var p=PENDING_FREE_PICK;if(!p)return;
+  PENDING_FREE_PICK=null;
+  PENDING_VERDICT=p.summary+'；對應抉擇：'+p.opt;
   FREE_CHOICE_OPEN=false;FREE_CHOICE_TEXT='';
-  choose(idx);
+  choose(p.idx);
+}
+function cancelFreeChoice(){
+  var p=PENDING_FREE_PICK;if(p)FREE_CHOICE_TEXT=p.text;
+  PENDING_FREE_PICK=null;FREE_CHOICE_OPEN=true;
+  renderEvent();
+  var ta=document.getElementById('nkFreeText');if(ta&&ta.focus)ta.focus();
 }
 function prepareUniqueChoices(ev,options){
   if(!S||!options||!options.length)return options;
@@ -10439,16 +10644,8 @@ function renderEquip(el){
   if(hs){
     h+='<div style="background:linear-gradient(180deg,#1a1424,#0f0a18);border:1px solid #c084fc;border-radius:8px;padding:10px;margin-bottom:8px">';
     h+='<div style="color:#7c4bb0;font-size:13px;font-weight:bold;margin-bottom:6px">◆ 套裝效果</div>';
-    for(var s in sc){
-      var st=EQUIPMENT_SETS[s];if(!st)continue;
-      var n=sc[s];
-      h+='<div style="margin:6px 0;padding:8px;background:#f5efe6;border-radius:6px;border-left:3px solid '+st.color+'">';
-      h+='<div style="color:'+st.color+';font-size:13px;font-weight:bold">'+st.icon+' '+st.name+'套裝（'+n+'/5）</div>';
-      h+='<div style="font-size:11px;margin-top:4px;line-height:1.7">';
-      h+='<div style="color:'+(n>=2?'#2f7d4a':'#5a4630')+'">【2件】'+formatBonus(st.bonus2)+(n>=2?' ✓':'')+'</div>';
-      h+='<div style="color:'+(n>=3?'#2f7d4a':'#5a4630')+'">【3件】'+formatBonus(st.bonus3)+(n>=3?' ✓':'')+'</div>';
-      h+='<div style="color:'+(n>=5?'#b7791f':'#5a4630')+'">【5件】'+formatBonus(st.bonus5)+'　✦ '+st.special5.name+'：'+st.special5.desc+(n>=5?' ✓':'')+'</div>';
-      h+='</div></div>';
+    for(var _ss in sc){
+      if(EQUIPMENT_SETS[_ss])h+=setBonusHTML(_ss,sc[_ss]);
     }
     h+='</div>';
   }
@@ -10499,7 +10696,7 @@ function renderSkill(el){
   });
   h+='</div><button class="main" onclick="switchTab(\'main\')">返回</button>';el.innerHTML=h;
 }
-function switchTab(t){
+function switchTab(t){if(typeof CL_MODE!=='undefined'&&CL_MODE){toast('請先按最下方的「進入遊戲」');return;}
   TAB=t;
   document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
   var map={main:'tabMain',master:'tabMaster',bounty:'tabBounty',mission:'tabMission',auction:'tabAuction',riddle:'tabRiddle',equip:'tabEquip',bag:'tabBag',skill:'tabSkill',pet:'tabPet',children:'tabChildren',confidante:'tabConfidante',tower:'tabTower',achieve:'tabAchieve'};
@@ -10549,6 +10746,13 @@ function showEquipDetail(slot){
     h+='<div class="at" style="margin-top:8px;color:#b7791f">成長等級：Lv.'+e.level+(e.level<10?'　EXP '+e.exp+'/'+e.expNext:'　✦ 已滿級')+'</div>';
   }
   h+='</div>';
+  if(e.setId){
+    var _sc=getEquippedSetCounts(),_sn=_sc[e.setId]||1;
+    h+='<div style="background:linear-gradient(180deg,#1a1424,#0f0a18);border:1px solid #c084fc;border-radius:8px;padding:8px;margin:8px 0">';
+    h+='<div style="color:#c084fc;font-size:12px;font-weight:bold;margin-bottom:2px">◆ 套裝加成</div>';
+    h+=setBonusHTML(e.setId,_sn);
+    h+='</div>';
+  }
   if(e.divineSpecial)h+=formatDivineDesc(e);
   else if(e.isMasterWeapon)h+='<div style="color:var(--muted);font-size:12px">尚無神級特效資料</div>';
   if(e.fromMaster)h+='<div style="color:var(--muted);font-size:11px;margin:8px 0">師門所授武器無法卸下或替換</div>';
@@ -12563,7 +12767,17 @@ var WIKI_DATA={
   ]
 };
 
-function masterPortraitHTML(name,lg){var u=PORTRAIT_MAP[name];return u?'<div class="master-portrait'+(lg?' lg':'')+'" role="img" aria-label="'+escapeEventHTML(name)+'水墨肖像" style="background-image:url(\''+u+'\')"></div>':'';}
+function masterPortraitHTML(name,lg){
+  var u=PORTRAIT_MAP[name];
+  /* v28.0：神話師父沒有內建 base64 肖像時，改用男女分池的水墨人物圖（同一名字永遠同一張）。
+     女方（女媧、秦良玉、玉嬌龍、金鑲玉）只取女性池，男性師父只取男性池，不會拿錯性別，
+     圖中人物為中國古代衣冠與中式兵器，不會出現日本刀。 */
+  if(!u&&typeof InkArt!=='undefined'){
+    var mm=null;try{mm=findMaster(name);}catch(e){}
+    u=(mm&&mm.female)?InkArt.wifePath('master|'+name):InkArt.malePath('master|'+name);
+  }
+  return u?'<div class="master-portrait'+(lg?' lg':'')+'" role="img" aria-label="'+escapeEventHTML(name)+'水墨肖像" style="background-image:url(\''+u+'\')"></div>':'';
+}
 /* v27.4：小百科「神話師父」——依遊戲資料自動產生，與實際數值一致 */
 function buildMasterWiki(){
   if(typeof MASTERS==='undefined')return [];
@@ -12571,6 +12785,11 @@ function buildMasterWiki(){
     var a='<div class="wiki-master">'+(PORTRAIT_MAP[m.name]?'<img src="'+PORTRAIT_MAP[m.name]+'" alt="'+escapeEventHTML(m.name)+'">':'');
     a+='<b>'+escapeEventHTML(m.name)+'</b>　'+(m.side==='正道'?'【正道宗師】':'【邪道巨擘】')+(m.era?'　'+escapeEventHTML(m.era):'')+'　品階：'+escapeEventHTML(m.tier||'')+'<br>';
     a+='「'+escapeEventHTML(m.desc||'')+'」<br>';
+    if(m.mythic){
+      if(m.rival)a+='宿敵：<b>'+escapeEventHTML(m.rival)+'</b><br>';
+      if(m.mission)a+='師門任務：<b>'+escapeEventHTML(m.mission.name)+'</b>（'+escapeEventHTML(m.mission.desc||'')+'）<br>';
+      if(m.story&&m.story.length)a+='<span style="color:var(--muted)">拜入門下後會依序推演三段專屬故事線。</span><br>';
+    }
     if(m.weapon)a+='專屬兵器：<b>'+escapeEventHTML(m.weapon.name)+'</b>（'+escapeEventHTML(m.weapon.tier||'')+'・'+escapeEventHTML(m.weapon.slot||'')+'）<br>';
     var sk=m.skills||{};
     ['記名','親傳','關門'].forEach(function(rk){var l=sk[rk];if(l&&l.length)a+=rk+'弟子可學：'+l.map(function(s){return escapeEventHTML(s.name)+'（'+escapeEventHTML(s.stype||'')+'・'+escapeEventHTML(s.tier||'')+'）';}).join('、')+'<br>';});
@@ -12578,7 +12797,7 @@ function buildMasterWiki(){
     return {q:(m.side==='正道'?'☯ ':'☠ ')+m.name+'（'+(m.era||'')+'）',a:a};
   });
 }
-function openWiki(){
+function openWiki(){if(typeof CL_MODE!=='undefined'&&CL_MODE){toast('請先按最下方的「進入遊戲」');return;}
   TAB='wiki';
   document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
   renderEvent();render();
@@ -12693,7 +12912,7 @@ function confirmChar(g){
     '<div class="steps"><span class="step done">① 性別</span><span class="step on">② 姓名</span><span class="step">③ 天賦</span><span class="step">④ 入世</span></div>'+
     '<p style="color:var(--muted);font-size:13px">姓名將貫穿奇遇對白、戰報與年譜。限 1～8 字。</p>'+
     '<div style="text-align:center;margin:8px 0"><span style="display:inline-block;padding:4px 12px;border:1px solid var(--line-dk);border-radius:16px;font-size:12px;color:var(--gold)">'+(S.playerGender==='男'?'♂ 俠客・少俠':'♀ 俠女・女俠')+'</span></div>'+
-    '<input type="text" id="charName" placeholder="例如：沈孤舟" maxlength="8">'+
+    '<input type="text" id="charName" placeholder="" maxlength="8">'+
     '<button type="button" class="ghost" onclick="randomCharName()">隨機起名</button>'+
     '<button class="main" onclick="finishNameAndTalent()">確認姓名・選擇天賦</button>';
 }

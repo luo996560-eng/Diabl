@@ -25,6 +25,9 @@ jobs:
       - name: Verify pack manifest hashes
         run: node tools/update-manifest.mjs --check
 
+      - name: Verify mythic master data is in sync
+        run: node tools/build-mythic-masters.mjs --check
+
       - name: Test data-pack loader and Niukou modules
         run: node --test tests/*.test.mjs
 

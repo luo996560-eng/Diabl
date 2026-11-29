@@ -10,8 +10,8 @@
   function link(url, text) { return /^https:\/\//.test(url || '') ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + '</a>' : esc(text); }
 
   function versions() {
-    var names = ['Guide', 'Text', 'Emotion', 'Empathy', 'Dialogue', 'VocabIntegration', 'VocabUsage', 'Imitation', 'Learning', 'WebSearch', 'Neural', 'Cognition'];
-    var labels = { Guide: '問答', Text: '語言詞彙', Emotion: '情感', Empathy: '共感', Dialogue: '對話', VocabIntegration: '詞彙整合', VocabUsage: '詞彙運用', Imitation: '模仿', Learning: '自主學習', WebSearch: '網路詞彙', Neural: '神經網絡', Cognition: '認知總成' };
+    var names = ['Guide', 'Text', 'Emotion', 'Empathy', 'Dialogue', 'VocabIntegration', 'VocabUsage', 'Imitation', 'Learning', 'WebSearch', 'Neural', 'Cognition', 'Knowledge', 'Reason', 'Compose'];
+    var labels = { Guide: '問答', Text: '語言詞彙', Emotion: '情感', Empathy: '共感', Dialogue: '對話', VocabIntegration: '詞彙整合', VocabUsage: '詞彙運用', Imitation: '模仿', Learning: '自主學習', WebSearch: '網路詞彙', Neural: '神經網絡', Cognition: '認知總成', Knowledge: '知識圖譜', Reason: '推理', Compose: '詞彙重組' };
     return names.map(function (n) { var m = root['Niukou' + n]; return labels[n] + (m ? ' v' + esc(m.version) : '（未載入）'); }).join('・');
   }
 
@@ -95,6 +95,29 @@
     return section('鈕釦模組總覽', h, false);
   }
 
+  /* ---- v28.0 推理與詞彙重組 ---- */
+  var reasonAsked = null, composeDemo = null;
+  var COMPOSE_SAMPLE = '鈕釦讀到一段江湖記載：水墨寫意的畫法始於唐代，以墨色的濃淡代替色彩，講究留白與氣韻。宋代以後，文人以書入畫，題跋與印章成為畫面的一部分。到了明清，人物與山水各自成派，刀劍器物也講究與衣冠相稱，不取異邦形制。';
+  function reasonPanel() {
+    var R = root.NiukouReason, K = root.NiukouKnowledge, C = root.NiukouCompose;
+    if (!R && !K && !C) return '';
+    var h = '<p style="font-size:12px;color:var(--muted);margin:6px 0">鈕釦會先想再做：比大小、算數字、套規則、排先後、追因果，並且把想法列出來給你看。查到長篇資料時，它會先抽出要點，再用自己的句式重組，不會整段貼回原文。</p>';
+    h += '<input id="nkReason" class="dd-input" type="text" maxlength="80" autocomplete="off" placeholder="問一句：我武力還是內力高？" onkeydown="if(event.key===\'Enter\'&&!event.isComposing)nkLabReason()"><button type="button" class="main" style="margin-top:6px" onclick="nkLabReason()">讓鈕釦想一遍</button>';
+    h += '<div style="margin-top:6px">' + ['我武力還是內力高', '壓力滿了會怎樣', '為什麼要控制壓力', '我現在該做什麼', '套裝有幾套', '黃帝的兵器是什麼', '幾位神話師父'].map(function (q) { return '<button type="button" ' + BTN + ' onclick="nkLabReason(\'' + q + '\')">' + q + '</button>'; }).join('') + '</div>';
+    if (reasonAsked) {
+      h += '<div class="note-card" style="margin-top:8px;padding:10px;border:1px solid var(--line-dk);border-radius:10px"><div style="font-size:12px;color:var(--muted)">你問：' + esc(reasonAsked.q) + '</div><div style="margin-top:4px;line-height:1.7">' + esc(reasonAsked.text) + '</div>';
+      if (reasonAsked.steps && reasonAsked.steps.length) h += '<div style="font-size:12px;color:var(--muted);margin-top:6px">鈕釦的推理步驟：</div>' + reasonAsked.steps.map(function (s, i) { return '<div style="font-size:12px">' + (i + 1) + '. ' + esc(s) + '</div>'; }).join('');
+      if (reasonAsked.domain) h += '<div style="font-size:11px;color:var(--muted);margin-top:4px">判定來源：' + esc(reasonAsked.domain) + '</div>';
+      h += '</div>';
+    }
+    h += '<div style="margin-top:10px"><b style="font-size:13px">詞彙重組示範</b><div style="font-size:12px;color:var(--muted)">同一段資料，鈕釦只取要點、換句話說，並檢查有沒有照抄。</div><button type="button" ' + BTN + ' onclick="nkLabComposeDemo()">示範重組</button></div>';
+    if (composeDemo) {
+      h += '<div style="font-size:12px;margin-top:4px;line-height:1.7"><div style="color:var(--muted)">原文（' + composeDemo.srcLen + ' 字）</div><div style="border-left:2px solid var(--line-dk);padding-left:8px">' + esc(composeDemo.src) + '</div><div style="color:var(--muted);margin-top:6px">重組後</div><div>' + esc(composeDemo.out) + '</div><div style="color:var(--muted);margin-top:4px">要點：' + composeDemo.points.map(esc).join('、') + '・與原文最長重疊比例 ' + Math.round(composeDemo.ratio * 100) + '%</div></div>';
+    }
+    if (K && K.stats) { var st = K.stats(); h += '<div style="font-size:11px;color:var(--muted);margin-top:8px">知識圖譜：' + st.masters + ' 位師父・' + st.weapons + ' 件專屬兵器・' + st.skills + ' 門功法・' + st.sets + ' 套套裝・' + st.eras + ' 個年代。</div>'; }
+    return section('推理與詞彙重組（v28.0 新增）', h, false);
+  }
+
   /* ---- ask Niukou: game help, definitions, small utilities ---- */
   var asked = null, askBusy = false;
   function stateSnapshot() {
@@ -126,7 +149,7 @@
     return section('問鈕釦（遊戲疑惑・詞語・小工具）', h, true);
   }
 
-  function panel() { try { prepareGuide(); return askPanel() + modulesPanel() + learningPanel() + questionsPanel() + lexiconPanel() + imitationPanel(); } catch (e) { return ''; } }
+  function panel() { try { prepareGuide(); return askPanel() + reasonPanel() + modulesPanel() + learningPanel() + questionsPanel() + lexiconPanel() + imitationPanel(); } catch (e) { return ''; } }
 
   /* result details for the lab's "why" list */
   function whyLines(p, text) {
@@ -171,6 +194,29 @@
     try { var data = root.NiukouVocabIntegration.exportLocal(), blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'niukou-my-lexicon.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000); } catch (e) { say('匯出失敗'); }
   };
 
+  /* ---- v28.0：推理與重組面板的按鈕 ---- */
+  root.nkLabReason = function (preset) {
+    var el = document.getElementById('nkReason'), q = typeof preset === 'string' ? preset : (el ? el.value.trim() : '');
+    if (!q) { say('先輸入想問的事'); return; }
+    var state = stateSnapshot(), out = null, domain = '';
+    try { if (root.NiukouKnowledge) { var k = root.NiukouKnowledge.query(q); if (k && k.confident) { out = { text: k.text, steps: (k.hops || []).map(function (h) { return '查知識：' + h; }) }; domain = '知識圖譜'; } } } catch (e) { /* ignore */ }
+    if (!out) { try { if (root.NiukouReason) { var r = root.NiukouReason.analyze(q, { state: state }); if (r && r.confident) { out = { text: r.text, steps: r.steps || [] }; domain = '推理（' + (r.kind || '') + '）'; } } } catch (e) { /* ignore */ } }
+    if (!out) {
+      try {
+        var g = root.NiukouGuide && root.NiukouGuide.ask(q, { state: state });
+        if (g) { out = { text: g.text, steps: [] }; domain = '問答（' + g.domain + '）'; }
+      } catch (e) { /* ignore */ }
+    }
+    reasonAsked = { q: q, text: (out && out.text) || '這個我還想不出來，換個問法試試。', steps: (out && out.steps) || [], domain: domain || '未判定' };
+    redraw();
+    var again = document.getElementById('nkReason'); if (again && typeof preset !== 'string') again.value = '';
+  };
+  root.nkLabComposeDemo = function () {
+    var C = root.NiukouCompose; if (!C) { say('重組模組未載入'); return; }
+    var sum = C.summarize(COMPOSE_SAMPLE, { maxPoints: 3, seed: 'lab-demo' });
+    composeDemo = { src: COMPOSE_SAMPLE, srcLen: COMPOSE_SAMPLE.length, out: sum.text || '（無法重組）', points: sum.points || [], ratio: sum.quoteRatio || 0 };
+    redraw();
+  };
   root.nkLabAsk = function (preset) {
     var el = document.getElementById('nkAsk'), q = typeof preset === 'string' ? preset : (el ? el.value.trim() : '');
     if (!q) { say('先輸入想問的事'); return; }
